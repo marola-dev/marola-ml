@@ -87,7 +87,8 @@ def check(new_md: str, kept_md: str, tolerance: float) -> tuple[bool, list[str]]
         lines.append(f"FAIL: {got:.2f} is more than {tolerance:.2f} below the kept {kept_best:.2f}")
         lines.append(
             "  after a deliberate model or embedder change: commit this run's report as "
-            "docs/benchmarks/<date>.md (it becomes the newest kept run), see docs/index.md"
+            "docs/benchmarks/<date>.md (it becomes the newest kept run), "
+            "see docs/3-development_benchmark-gate.md"
         )
     lines.append(f"{PLAIN_ARM} coverage (all) in the new run: {plain:.2f}")
     if got < plain:

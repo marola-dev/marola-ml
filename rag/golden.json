@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "description": "A starter retrieval golden set: one expected source per question. A question whose source is not in the pinned corpus is reported as unavailable, not counted as a miss; re-run `just rag-eval` after a corpus bump or an embedder change, and extend it with the questions the answer box actually receives.",
+  "questions": [
+    {
+      "id": "rip-current-pt",
+      "question": "O que é uma corrente de retorno e por que ela afasta a pessoa da praia?",
+      "source": "https://doi.org/10.1590/S1982-45132010000100009"
+    },
+    {
+      "id": "rip-current-en",
+      "question": "What is a rip current, and what should a swimmer do?",
+      "source": "https://www.weather.gov/safety/ripcurrent"
+    },
+    {
+      "id": "jellyfish",
+      "question": "What should I do after a jellyfish or Portuguese man o' war sting?",
+      "source": "https://en.wikipedia.org/wiki/Portuguese_man_o%27_war"
+    },
+    {
+      "id": "bathing-water",
+      "question": "Como sei se a água da praia está própria para banho?",
+      "source": "https://balneabilidade.ima.sc.gov.br/"
+    },
+    {
+      "id": "sea-foam",
+      "question": "Is brown water or sea foam a sign of pollution?",
+      "source": "https://en.wikipedia.org/wiki/Sea_foam"
+    },
+    {
+      "id": "waves-tides",
+      "question": "What do wave height, period, swell and tide mean?",
+      "source": "https://en.wikipedia.org/wiki/Swell_(ocean)"
+    },
+    {
+      "id": "whales",
+      "question": "Which whales appear off the Santa Catarina coast?",
+      "source": "https://en.wikipedia.org/wiki/Southern_right_whale"
+    },
+    {
+      "id": "storm-surge-armacao",
+      "question": "Como marés de tempestade afetam as praias da Armação e de Canasvieiras?",
+      "source": "https://doi.org/10.26848/rbgf.v13.4.p1730-1755"
+    },
+    {
+      "id": "inpo",
+      "question": "O que é o INPO e como ele foi qualificado como organização social?",
+      "source": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2022/decreto/D11275.htm"
+    },
+    {
+      "id": "wave-energy",
+      "question": "Qual é o potencial de energia das ondas no litoral catarinense?",
+      "source": "https://doi.org/10.26848/rbgf.v11.4.p1303-1320"
+    }
+  ]
+}

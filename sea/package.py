@@ -9,8 +9,9 @@ Writes sea/release/marola-gpt-<version>/:
   README.md    the model card: the base, how it was changed, its numbers, its licence, credits
   CHECKSUMS    sha256 of every other file, sha256sum's format
 The provenance it states is read, never typed: the base and its revision, the training numbers
-(the adapter's train_state.json), the corpus version (corpus.version) and this repository's commit.
-Standard library only.
+(the adapter's train_state.json), the corpus tag and content digest, and this repository's commit.
+A release whose adapter was trained on a different corpus tree than the one fetched now is refused,
+because the card would otherwise name notes the weights never saw. Standard library only.
 """
 
 import argparse
@@ -24,6 +25,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SEA = ROOT / "sea"
+sys.path.insert(0, str(SEA))
+from corpus import default_dir  # noqa: E402
+from corpus import facts as corpus_facts  # noqa: E402
+
 ADAPTER = SEA / "out-marola-gpt"
 LICENCE = SEA / "LICENSE-Tucano-2b4"
 NAME = "marola-gpt"
@@ -38,6 +43,9 @@ def repo_commit() -> str:
 
 
 def card(version: str, f: dict) -> str:
+    sha = f.get("corpus_sha256", "not recorded")[:12]
+    stopped = f.get("stopped_at", 0)
+    trained = f"{f['steps']} steps" + (f" (early stop at {stopped})" if stopped else "")
     return f"""---
 license: apache-2.0
 language: [pt]
@@ -57,8 +65,8 @@ is not advice about the sea.
 |---|---|
 | Base | {f["base"]} at `{f["base_revision"]}` (Apache-2.0), unchanged |
 | Change | LoRA r={f["lora"]["r"]}, alpha={f["lora"]["lora_alpha"]} on {", ".join(f["lora"]["target_modules"])}: {f["trainable_params"]:,} trainable parameters |
-| Training data | marola-corpus {f["corpus"]}: {f["tokens"]:,} tokens, blocks of {f["block"]} |
-| Trained | {f["steps"]} steps on {"a GPU" if f.get("device") == "cuda" else "a CPU"}; best validation loss {f["best_val_loss"]:.4f} at step {f["best_step"]} |
+| Training data | marola-corpus {f["corpus_version"]} (`{sha}`): {f["corpus_files"]:,} notes, {f["tokens"]:,} tokens, blocks of {f["block"]} |
+| Trained | {trained} on {"a GPU" if f.get("device") == "cuda" else "a CPU"}; best validation loss {f["best_val_loss"]:.4f} at step {f["best_step"]} |
 | Code | marola-dev/marola-ml at `{f["repo_commit"]}` (`sea/finetune_tucano.py`) |
 
 ## Use it
@@ -129,9 +137,12 @@ def self_test() -> int:
         "tokens": 5005,
         "block": 128,
         "steps": 200,
+        "stopped_at": 175,
         "best_step": 150,
         "best_val_loss": 2.5,
-        "corpus": "v0.1.0",
+        "corpus_version": "v0.1.0",
+        "corpus_sha256": "a" * 64,
+        "corpus_files": 18,
         "repo_commit": "abc",
     }
     c = card("0.1.0", facts)
@@ -141,8 +152,11 @@ def self_test() -> int:
     )
     ok("Modified by marola.dev" in c, "the card states the change, as Apache-2.0 asks")
     ok(
-        "best validation loss 2.5000 at step 150" in c and "marola-corpus v0.1.0" in c,
-        "the card's numbers are the training's",
+        "best validation loss 2.5000 at step 150" in c
+        and "marola-corpus v0.1.0" in c
+        and "a" * 12 in c
+        and "early stop at 175" in c,
+        "the card's numbers, corpus digest and early stop are the training's",
     )
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
@@ -175,6 +189,12 @@ def main() -> int:
     )
     ap.add_argument("--version")
     ap.add_argument("--adapter", type=Path, default=ADAPTER)
+    ap.add_argument("--corpus", type=Path, default=default_dir())
+    ap.add_argument(
+        "--allow-corpus-drift",
+        action="store_true",
+        help="package an adapter trained on a different corpus tree than the one fetched",
+    )
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -182,13 +202,23 @@ def main() -> int:
     if not a.version:
         ap.error("--version X.Y.Z is required")
     facts = json.loads((a.adapter / "train_state.json").read_text(encoding="utf-8"))
-    facts["corpus"] = (ROOT / "corpus.version").read_text(encoding="utf-8").strip()
+    current = corpus_facts(a.corpus)
+    trained = facts.get("corpus_sha256")
+    if trained and trained != current["corpus_sha256"] and not a.allow_corpus_drift:
+        raise SystemExit(
+            f"package: {a.adapter} was trained on {facts.get('corpus_version')} "
+            f"({trained[:12]}), but {a.corpus} is {current['corpus_version']} "
+            f"({current['corpus_sha256'][:12]}); fetch the pinned corpus, retrain, or pass "
+            "--allow-corpus-drift"
+        )
+    facts.update(current)
     facts["repo_commit"] = repo_commit()
     out = SEA / "release" / f"{NAME}-{a.version}"
     files = write(out, a.version, a.adapter, facts, LICENCE)
     print(
         f"package: {NAME} {a.version}: LoRA on {facts['base']}, best val loss "
-        f"{facts['best_val_loss']:.4f} -> {out} ({len(files)} files)"
+        f"{facts['best_val_loss']:.4f}, corpus {facts['corpus_version']} "
+        f"({facts['corpus_sha256'][:12]}) -> {out} ({len(files)} files)"
     )
     return 0
 

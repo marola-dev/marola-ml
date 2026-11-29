@@ -21,6 +21,25 @@
       let
         pkgs = import nixpkgs { inherit system; };
         devkit = marola-devkit.lib.${system};
+        # nixpkgs-unstable's hadolint 2.15.1 does not configure against GHC 9.12.4 (its spdx
+        # dependency wants Cabal 3.16). The release binary is the same version CI downloads.
+        hadolint =
+          if system == "x86_64-linux" then
+            pkgs.stdenvNoCC.mkDerivation {
+              pname = "hadolint";
+              version = "2.15.1";
+              src = pkgs.fetchurl {
+                url = "https://github.com/hadolint/hadolint/releases/download/v2.15.1/hadolint-Linux-x86_64";
+                hash = "sha256-xxh9uU7u7KlWUZpq8XGtwxRTlBoed3lh9uaA9pfIxQc=";
+              };
+              dontUnpack = true;
+              installPhase = ''
+                install -Dm755 $src $out/bin/hadolint
+              '';
+            }
+          else pkgs.hadolint;
+        tools =
+          builtins.filter (p: (p.pname or "") != "hadolint") devkit.tools ++ [ hadolint ];
       in
       {
         # Docker is the host's, as in every marola repo: `just benchmark` runs the pinned app image.
@@ -28,7 +47,7 @@
         devShells.default = pkgs.mkShell {
           name = "marola-ml";
           packages = [ pkgs.ollama pkgs.python3Packages.pdoc ]
-            ++ devkit.tools
+            ++ tools
             ++ pkgs.lib.optionals (system == "x86_64-linux") cuda.lib.${system}.tools;
           shellHook = devkit.shellHook + ''
             git config core.hooksPath .devkit/.githooks 2>/dev/null || true

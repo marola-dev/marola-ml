@@ -3,8 +3,8 @@
     python3 sea/prepare_corpus.py [--corpus DIR] [--out DIR]
     python3 sea/prepare_corpus.py --self-test
 
-Reads every Markdown note of the pinned corpus (`just corpus-fetch` unpacks it into
-`.tmp/knowledge`), sorted by path so two runs give the same bytes, joined by a blank line. Writes
+Reads the pinned corpus (`just corpus-fetch` unpacks it into `.tmp/knowledge`) through
+`sea/corpus.py`, sorted by path so two runs give the same bytes, joined by a blank line. Writes
 what nanoGPT's `train.py` reads for `dataset = 'marola_corpus'` (sea/nanogpt/data/marola_corpus/):
 train.bin and val.bin (uint16 character ids, a 90/10 split) and meta.pkl (the vocabulary). The
 shape is nanoGPT's data/shakespeare_char/prepare.py; this file is marola's own, not copied.
@@ -17,16 +17,16 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from corpus import DEFAULT_PATH, read_text  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-CORPUS = ROOT / ".tmp" / "knowledge"
+CORPUS = DEFAULT_PATH
 OUT = Path(__file__).resolve().parent / "nanogpt" / "data" / "marola_corpus"
 
 
 def read_corpus(corpus: Path) -> str:
-    notes = sorted(p for p in corpus.rglob("*.md") if p.is_file())
-    if not notes:
-        raise SystemExit(f"prepare_corpus: no .md under {corpus}: run `just corpus-fetch` first")
-    return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in notes) + "\n"
+    return read_text(corpus)
 
 
 def encode(text: str) -> tuple[list[int], dict]:
@@ -63,15 +63,20 @@ def self_test() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         corpus = Path(tmp) / "knowledge"
         (corpus / "safety").mkdir(parents=True)
+        (corpus / "nested").mkdir()
         (corpus / "b.md").write_text("# Ondas\nSource: x\n\nmar\n", encoding="utf-8")
         (corpus / "safety" / "a.md").write_text("# Água-viva\n", encoding="utf-8")
+        (corpus / "nested" / "c.md").write_text("# Fora\n", encoding="utf-8")
         (corpus / "skip.txt").write_text("not a note", encoding="utf-8")
         text = read_corpus(corpus)
         ok(
             text == "# Ondas\nSource: x\n\nmar\n\n# Água-viva\n",
             "notes sorted by path, joined by a blank line",
         )
-        ok("not a note" not in text, "only .md files are read")
+        ok(
+            "not a note" not in text and "# Fora" not in text,
+            "only top-level and safety .md are read",
+        )
         ids, meta = encode(text)
         ok("".join(meta["itos"][i] for i in ids) == text, "ids decode back to the text")
         ok(meta["vocab_size"] == len(set(text)), "the vocabulary is every distinct character")

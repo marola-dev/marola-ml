@@ -1,14 +1,16 @@
 # Design
 
-marola-ml does three jobs, and none of them is on the request path. When the app answers a
+marola-ml does four jobs, and none of them is on the request path. When the app answers a
 question it runs no Python: it replays two JSON prompts and calls a model Ollama serves. This repo
-produces those prompts and that model, and decides whether a model is good enough to ship.
+produces those prompts and that model, decides whether a model is good enough to ship, and measures
+the retrieval that grounds an answer.
 
 | Job | Code | Produces | Runs when |
 |---|---|---|---|
 | The prompt compile | `dspy/compile_recommendation_prompt.py` | `recommendation_prompt.json`, `review_prompt.json`, as a PR to marola-app | by hand: `just compile-prompt` or a `compile-prompt.yml` dispatch |
 | The fine-tune | `finetune/` | Tier 1: `marola-llama3.2`, an Ollama Modelfile, no weights changed. Tier 2: marola-sea, a QLoRA + DPO model, uploaded by hand (`just finetune-publish`); marola's own model is now marola-gpt, in `sea/` | Tier 1: `just finetune-model`, and every `Dockerfile.local` build; Tier 2: by hand, a `marola-sea-publish.yml` dispatch |
 | The benchmark gate | `scripts/benchmark.sh`, `scripts/benchmark_gate.py`, `docs/benchmarks/` | the decision to move `ghcr.io/marola-dev/marola-ml:local` | `docker-local.yml`, on a push to main touching the model, the pins or the gate |
+| The RAG harness | `rag/` | a queryable index of the pinned corpus, recall@k and MRR on `rag/golden.json` | by hand: `just rag-index`, `just rag-query`, `just rag-eval`; `just quality` runs its self-test |
 
 ```mermaid
 flowchart LR
@@ -31,6 +33,8 @@ flowchart LR
   publish and the licences that follow a base model.
 - [The benchmark gate](3-development_benchmark-gate.md): what it compares, the embedder gap,
   re-baselining.
+- [The RAG tool](3-development_rag.md): the two stores, the nomic prefixes, hybrid ranking and the
+  golden set.
 
 ## Patterns
 
@@ -60,6 +64,9 @@ flowchart LR
 | `finetune/preflight.py` | VRAM, RAM, disk and a rough ETA for a preset on this machine |
 | `finetune/train_lora.py`, `finetune/train_dpo.py` | QLoRA SFT, then DPO on top of it; `train_lora.py` holds `PRESETS` |
 | `finetune/merge_export.py`, `finetune/publish_hf.py` | merge into the base, GGUF export and quantization; the Hugging Face upload |
+| `rag/` | chunk, embed and query the pinned corpus; the JSON and SQLite stores; the golden set |
+| `sea/corpus.py` | the one reader of the pinned corpus: tag, content digest and file list |
+| `sea/Modelfile.marola-gpt` | the Ollama model: pinned GGUF, decoding and stop markers (MIP-0092 §5.4) |
 | `scripts/benchmark.sh`, `scripts/benchmark_gate.py`, `scripts/app-image.sh` | run the pinned app's `--benchmark`, gate the report, read the pin |
 | `scripts/corpus-fetch.sh`, `scripts/resources-fetch.sh` | unpack the pinned releases into `.tmp/` |
 | `scripts/analyze_training.py`, `scripts/marola-sea-pull.sh` | a training run's report; pull the published model into Ollama |
