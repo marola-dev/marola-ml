@@ -1,0 +1,3 @@
+# Optional: the sqlite-vec table behind `python3 -m rag index --vec`. The default JSON and SQLite
+# stores use only the standard library, so `python3 -m rag --self-test` needs no install.
+sqlite-vec>=0.1.9

@@ -3,6 +3,7 @@
     python3 sea/ask.py "A água-viva"                        # the latest release on Hugging Face
     python3 sea/ask.py "A água-viva" --version 0.1.0 --tokens 120 --temperature 0.8 --seed 1
     python3 sea/ask.py "A água-viva" --adapter sea/out-marola-gpt   # a local adapter, not a release
+    python3 sea/ask.py "o que é uma corrente de retorno?" --rag-store .tmp/rag.sqlite
     python3 sea/ask.py --self-test
 
 marola-gpt is not a chat model: it continues the text it is given. A release on h0ffmann/marola-gpt
@@ -22,8 +23,50 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 from finetune_tucano import BASE, BASE_REVISION, dtype_for, pick_device  # noqa: E402
 from publish_hf import FILES, REPO, verify  # noqa: E402
+
+INSTRUCTIONS = {
+    "pt": "Responda só com base nos trechos abaixo. Se não houver resposta, diga que não encontrou.",
+    "en": "Answer only from the passages below. If they do not contain the answer, say so.",
+}
+QUESTION = {"pt": "Pergunta", "en": "Question"}
+
+
+def build_prompt(question: str, passages: list, lang: str = "pt") -> str:
+    """The completion prompt: numbered, cited passages, then a marker the model continues."""
+    if not question.strip():
+        raise SystemExit("ask: give a question to answer")
+    if not passages:
+        return question
+    if lang not in INSTRUCTIONS:
+        raise SystemExit("ask: --lang must be pt or en")
+    blocks = []
+    for number, passage in enumerate(passages, start=1):
+        title = getattr(passage, "title", "") or getattr(passage, "docTitle", "")
+        source = getattr(passage, "source", "")
+        text = getattr(passage, "text", "")
+        blocks.append(f"[{number}] {title}\n{source}\n{text}")
+    return (
+        f"{INSTRUCTIONS[lang]}\n\nTrechos:\n\n"
+        + "\n\n".join(blocks)
+        + f"\n\n{QUESTION[lang]}: {question}\n\n### Resposta:\n"
+    )
+
+
+def retrieve(store_path: Path, question: str, k: int, embed_model: str, ollama_url: str) -> list:
+    """Passages from the RAG index; a model mismatch is refused rather than answered as noise."""
+    from rag.embed import OllamaEmbedder
+    from rag.store import open_store
+
+    store = open_store(store_path)
+    store.load()
+    embedder = OllamaEmbedder(ollama_url, embed_model)
+    if store.model and store.model != embedder.model:
+        raise SystemExit(f"ask: {store_path} was indexed with {store.model}, not {embedder.model}")
+    hits = store.hybrid(question, embedder.embed_query(question), k)
+    return [record for record, _ in hits]
 
 
 def latest(tags: list[str]) -> str | None:
@@ -79,10 +122,11 @@ def generate(
         out = model.generate(
             **ids,
             max_new_tokens=tokens,
-            do_sample=True,
+            do_sample=temperature > 0,
             temperature=temperature,
             top_k=top_k,
             repetition_penalty=1.2,  # Tucano's card's own setting; without it short prompts loop
+            pad_token_id=tok.eos_token_id,
         )
     return tok.decode(out[0], skip_special_tokens=True)
 
@@ -112,6 +156,19 @@ def self_test() -> int:
         ok(True, "an empty prompt is refused")
     with tempfile.TemporaryDirectory() as tmp:
         ok(verify(Path(tmp)) != [], "a download missing its files is refused before loading")
+    from types import SimpleNamespace
+
+    passage = SimpleNamespace(title="Rip currents", source="https://x.test/rip", text="A rip.")
+    plain = build_prompt("o que é?", [])
+    ok(plain == "o que é?", "with no passage the prompt is the question alone")
+    prompt = build_prompt("o que é?", [passage])
+    ok(
+        "[1] Rip currents" in prompt
+        and "https://x.test/rip" in prompt
+        and prompt.endswith("### Resposta:\n"),
+        "a retrieved passage is numbered, cited and ends at the answer marker",
+    )
+    ok("Question:" in build_prompt("what?", [passage], "en"), "--lang en uses the English scaffold")
     print("ask self-test: " + ("ok" if not fails else f"{fails} failure(s)"))
     return 1 if fails else 0
 
@@ -129,6 +186,13 @@ def main() -> int:
     ap.add_argument("--top-k", type=int, default=50)
     ap.add_argument("--seed", type=int, default=1337)
     ap.add_argument("--device", default="auto", help="auto (a CUDA GPU if any), cpu or cuda")
+    ap.add_argument(
+        "--rag-store", type=Path, help="a rag index; retrieve passages before prompting"
+    )
+    ap.add_argument("--rag-k", type=int, default=4)
+    ap.add_argument("--embed-model", default="nomic-embed-text")
+    ap.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+    ap.add_argument("--lang", choices=("pt", "en"), default="pt")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -140,8 +204,14 @@ def main() -> int:
     else:
         adapter, version = download(a.repo, a.version)
         label = f"{version} from huggingface.co/{a.repo}"
+    prompt = a.prompt
+    if a.rag_store:
+        passages = retrieve(a.rag_store, a.prompt, a.rag_k, a.embed_model, a.ollama_url)
+        for passage in passages:
+            print(f"ask: source {passage.source or '—'}", file=sys.stderr)
+        prompt = build_prompt(a.prompt, passages, a.lang)
     print(f"ask: marola-gpt {label}, on {BASE}", file=sys.stderr)
-    print(generate(adapter, a.prompt, a.tokens, a.temperature, a.top_k, a.seed, a.device))
+    print(generate(adapter, prompt, a.tokens, a.temperature, a.top_k, a.seed, a.device))
     return 0
 
 

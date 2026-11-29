@@ -88,9 +88,26 @@ marola-gpt version: marola-gpt-train
     just marola-gpt-package {{ version }}
     just marola-gpt-publish {{ version }}
 
-# marola-gpt: give the published model a prompt and print how it continues it (h0ffmann/marola-gpt; --version X.Y.Z, --tokens N, --device auto|cpu|cuda).
+# marola-gpt: give the published model a prompt and print how it continues it (h0ffmann/marola-gpt; --version X.Y.Z, --tokens N, --device auto|cpu|cuda, --rag-store PATH).
 marola-gpt-ask prompt *args="":
     ${SEA_PYTHON:-python3} sea/ask.py "{{ prompt }}" {{ args }}
+
+# marola-gpt: pull the pinned GGUF and create the `marola-gpt` Ollama model (sea/Modelfile.marola-gpt).
+marola-gpt-model:
+    ollama pull hf.co/h0ffmann/marola-gpt:Q4_K_M
+    ollama create marola-gpt -f sea/Modelfile.marola-gpt
+
+# RAG: chunk the pinned corpus and embed it into .tmp/rag.sqlite (nomic-embed-text via Ollama).
+rag-index: corpus-fetch
+    ${SEA_PYTHON:-python3} -m rag index --corpus .tmp/knowledge --store .tmp/rag.sqlite
+
+# RAG: retrieve the passages a prompt would receive; --hybrid for FTS5 + cosine, --json for a tool.
+rag-query question *args="": corpus-fetch
+    ${SEA_PYTHON:-python3} -m rag query "{{ question }}" --store .tmp/rag.sqlite {{ args }}
+
+# RAG: recall@k and MRR on rag/golden.json, the retrieval half of a model change.
+rag-eval *args="": corpus-fetch
+    ${SEA_PYTHON:-python3} -m rag eval --store .tmp/rag.sqlite --golden rag/golden.json {{ args }}
 
 # marola-gpt release: tag main as marola-gpt-vX.Y.Z (next patch by default) and push it; the tag publishes via CD.
 sea-release *args="":
@@ -175,6 +192,7 @@ quality: corpus-fetch resources-fetch
     python3 finetune/merge_export.py --self-test
     python3 finetune/build_dataset.py --self-test
     python3 finetune/build_dpo_dataset.py --self-test
+    python3 sea/corpus.py --self-test
     python3 sea/prepare_corpus.py --self-test
     python3 sea/finetune_tucano.py --self-test
     python3 sea/fork_check.py --self-test
@@ -182,6 +200,7 @@ quality: corpus-fetch resources-fetch
     python3 sea/package.py --self-test
     python3 sea/publish_hf.py --self-test
     python3 sea/ask.py --self-test
+    python3 -m rag --self-test
     workflow-runners
     agents-check
     docs-lint

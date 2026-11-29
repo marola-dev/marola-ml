@@ -2,7 +2,7 @@
 # weight change) already in its store, so no pull and no `ollama create` on the user's machine.
 # docker-local.yml moves ghcr.io/marola-dev/marola-ml:local only after scripts/benchmark_gate.py passes.
 # Bump the tag here and in marola's docker-compose.yml together.
-FROM ollama/ollama:0.33.3
+FROM ollama/ollama:0.40.19
 
 # The model store goes to a path of our own rather than /root/.ollama, so nothing depends on
 # whether the base image declares that directory a volume (files written under a declared

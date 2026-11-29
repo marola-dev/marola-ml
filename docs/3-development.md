@@ -5,7 +5,7 @@ ships is the umbrella's [dev flow](https://docs.marola.dev/3-Ways-of-working/DEV
 [CI/CD](https://docs.marola.dev/3-Ways-of-working/CI-CD/); this page is what differs here. Each
 job has its own page: [the prompt compile](3-development_prompt-compile.md),
 [the fine-tune](3-development_finetune.md), [the benchmark gate](3-development_benchmark-gate.md),
-[external evaluation](3-development_external-eval.md).
+[external evaluation](3-development_external-eval.md), [the RAG tool](3-development_rag.md).
 
 ## Environment
 
@@ -55,8 +55,28 @@ any workflow names `self-hosted`. The devkit's recipes for a runner (`just runne
 | `bump-ready.yml` | `CI` completed on a `chore/devkit-v*` branch | tell the devkit the bump PR is green, so its `bump-merge` runs within minutes |
 | `pr.yml`, `labels.yml` | PR events; dispatch | the PR body from its commits; the devkit's label set |
 
-`ci.yml`'s static job clones the devkit at `v0.4.1` to run docs-lint, which static-ci has no input
+`ci.yml`'s static job clones the devkit at `v0.20.4` to run docs-lint, which static-ci has no input
 for yet.
+
+## The RAG tool
+
+`rag/` is the retrieval half of a model change, offline from the app. It chunks the pinned corpus
+with the app's contract (top-level notes plus `safety/`, title and source removed, paragraphs
+merged up to 700 characters) and embeds it with `nomic-embed-text`, task prefixes included:
+
+```bash
+just rag-index                                  # .tmp/knowledge -> .tmp/rag.sqlite
+just rag-query "o que é uma corrente de retorno?" -- --hybrid
+just rag-eval                                   # recall@4 and MRR on rag/golden.json
+python3 -m rag --self-test                      # no Ollama, no extra packages
+```
+
+The default store is one SQLite file with a float32 BLOB per chunk; `--vec` adds a `sqlite-vec`
+table when that optional package is installed, and a `.json` path writes the inspectable JSON
+index instead. `--offline` swaps Ollama for a deterministic hashing embedder, which is a smoke
+test, not a quality option. `sea/ask.py --rag-store .tmp/rag.sqlite` feeds the retrieved passages
+to marola-gpt before it continues the text. [The page](3-development_rag.md) has the ranking and
+the traps.
 
 ## Secrets
 
@@ -115,7 +135,7 @@ GGUFs to `<owner>/marola-sea-<preset>-GGUF`, tags `marola-sea-v<N>`), was remove
 | `marola-image` | the app image, tag and digest, whose `--benchmark` is the benchmark | with `resources.version`, in one PR: the gate fails a run whose question ids differ from the pinned set ([gate](3-development_benchmark-gate.md#bumping-the-pins)) |
 | `resources.version` | the app release whose `ml-resources-<tag>.tar.gz` holds the compiled prompts, sea lore and benchmark questions | with `marola-image` |
 | `corpus.version` | the marola-corpus release the dataset and Layer 1 read | on its own |
-| the devkit (`v0.4.1`) | `flake.nix`'s input, every workflow's `@tag` and `devkit-ref`, `ci.yml`'s two devkit checkouts, `.claude/settings.json`'s marketplace `ref` | all together, in one PR |
+| the devkit (`v0.20.4`) | `flake.nix`'s input, every workflow's `@tag` and `devkit-ref`, `ci.yml`'s two devkit checkouts, `.claude/settings.json`'s marketplace `ref` | all together, in one PR |
 
 ## API docs
 
