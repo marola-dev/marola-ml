@@ -48,6 +48,12 @@ Download and unpack the runner using GitHub's commands in a dedicated directory,
 the first build. Check that the new runner is online and `nvidia-smi -L` lists the 4090 on
 `hoffmann-MS-7D89`. The existing marola-site runner can keep its own registration.
 
+If `nvidia-smi -L` reports a driver/library version mismatch, compare the version in
+`/proc/driver/nvidia/version` (loaded module) with `modinfo -F version nvidia` (module on disk).
+If Ubuntu reports a pending restart and the module on disk matches the installed NVML library,
+restart the host during a maintenance window. After restart, run `nvidia-smi -L` and bring the
+runner back online before dispatching the build.
+
 After the workflow change is merged, use **Actions → marola-gpt publish → Run workflow** on
 `main`. For the first run, use a new version, set `steps` to `10`, and leave `dry_run` checked.
 The workflow checks the runner and host before starting. The devkit runner guard checks
