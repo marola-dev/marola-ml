@@ -28,9 +28,9 @@ fine-tune (marola-sea and marola-gpt), the RAG harness, and the benchmark gate w
 - `finetune/`: the Tier 1 Modelfile, the Tier 2 QLoRA + DPO recipe, dataset builders, merge/export,
   the Hugging Face publish. Torch, peft and trl stay behind lazy imports, so every script's
   `--self-test` runs on the standard library.
-- `sea/`: marola-gpt, the LoRA adapter on Tucano-2b4. `corpus.py` is the one reader of the pinned
-  notes and records their tag, sha256 and file count; `finetune_tucano.py` trains with early
-  stopping; `package.py` refuses an adapter trained on a different corpus tree.
+- `sea/`: marola-gpt, a text QLoRA adapter on Inkling 2 Mini for CUDA. `corpus.py` records
+  the pinned corpus, the trainer keeps the lowest validation loss, and `package.py` checks corpus
+  provenance. See the [build and run instructions](README.md#building-marola-gpt).
 - `rag/`: chunks the pinned corpus exactly as the app does, embeds it with `nomic-embed-text` (task
   prefixes included), and stores it in a JSON index or one SQLite file with FTS5 and optional
   `sqlite-vec`. `rag/golden.json` is the starter retrieval set.
@@ -107,14 +107,9 @@ As in the umbrella, and stricter here, because this repo is where the money is:
 
 - `compile-prompt.yml` compiles against a model Ollama serves inside the job, never a paid
   endpoint. A local `just compile-prompt` against a paid model needs a human's go-ahead first.
-- `marola-gpt-publish.yml` trains marola-gpt on a GitHub-hosted runner and uploads it to Hugging
-  Face, which cannot be taken back. It runs on a pushed `marola-gpt-v*` tag on main (`just
-  sea-release`, the owner's) and by hand (a dry run unless `dry_run` is off); never on a merge, and
-  it may never gain a trigger a pull request can reach. An agent pushes no tag, so it never starts
-  a publish. It keeps no artifact: a release belongs on Hugging Face. It replaced `marola-sea-publish.yml` on
-  14 October 2026; the devkit's runner guard still names the old file, so a trigger added here is
-  caught by review, not by `ci.yml`, until the devkit learns the new name
-  ([publishing](docs/3-development.md#publishing-marola-gpt)).
+- `marola-gpt-publish.yml` is manually dispatched from main on `piabrota3`, with a dry run by
+  default. Keep pull-request and tag triggers off this job. The
+  [publishing instructions](docs/3-development.md#publishing-marola-gpt) describe the release.
 - An agent does not dispatch workflows, create tags or releases (`.claude/settings.json` denies
   `gh workflow run`, `gh release` and `git tag`).
 

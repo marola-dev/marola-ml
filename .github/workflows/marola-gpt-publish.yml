@@ -1,25 +1,13 @@
-# marola-gpt-publish — the one publish workflow of marola-ml: the pinned marola-corpus, a LoRA
-# adapter trained on TucanoBR/Tucano-2b4 (pinned revision, sea/finetune_tucano.py) on a GitHub-hosted
-# CPU, the release directory, then the upload to huggingface.co/h0ffmann/marola-gpt (public; the
-# owner's account for now). It never runs on a merge. The pattern that publishes is a pushed tag
-# `marola-gpt-vX.Y.Z` on a commit of main, which `just sea-release` makes (the owner, 14 October
-# 2026: "I don't want to publish to hugging face on every merge, I need a pattern"). By hand
-# (workflow_dispatch) it is a dry run unless `dry_run` is unticked. An upload cannot be taken back;
-# an agent never pushes the tag or dispatches this (AGENTS.md). HF_TOKEN (a fine-grained token with
-# write access to that repository) is needed only to upload. The release carries Tucano-2b4's
-# Apache-2.0 (docs/adr/0004). It is not kept as a workflow artifact: a release belongs on Hugging Face.
 name: marola-gpt publish
 
 on:
-  push:
-    tags: ["marola-gpt-v*"]
   workflow_dispatch:
     inputs:
       version:
-        description: "the release version, X.Y.Z (tagged v<version> on Hugging Face); a tag push uses the tag's"
+        description: "the release version, X.Y.Z (tagged v<version> on Hugging Face)"
         required: true
       steps:
-        description: "LoRA training steps (sea/finetune_tucano.py's default is 200)"
+        description: "LoRA training steps (default 200)"
         default: "200"
       dry_run:
         description: "build and check everything, upload nothing"
@@ -35,64 +23,63 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    if: github.ref == 'refs/heads/main'
+    runs-on:
+      group: marola-gpt
+      labels: [self-hosted, linux, x64, piabrota3]
+    timeout-minutes: 120
     steps:
+      - name: Verify the runner and host
+        env:
+          RUNNER_IDENTITY: ${{ runner.name }}
+        run: |
+          test "$RUNNER_IDENTITY" = piabrota3
+          test "$(hostname -s)" = hoffmann-MS-7D89
+
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      # A tag push publishes: its version is the tag's, and it must sit on main. By hand, the inputs.
       - name: The version, and whether this run uploads
         id: plan
         env:
-          EVENT: ${{ github.event_name }}
-          TAG: ${{ github.ref_name }}
           IN_VERSION: ${{ inputs.version }}
           IN_DRY_RUN: ${{ inputs.dry_run }}
           IN_STEPS: ${{ inputs.steps }}
         run: |
-          if [ "$EVENT" = push ]; then
-            version="${TAG#marola-gpt-v}" dry_run=false steps=200
-            git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
-              || { echo "::error::$TAG is not on main; only a commit of main is published"; exit 1; }
-          else
-            version="$IN_VERSION" dry_run="$IN_DRY_RUN" steps="$IN_STEPS"
-          fi
+          version="$IN_VERSION" dry_run="$IN_DRY_RUN" steps="$IN_STEPS"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must be X.Y.Z, not $version"; exit 1; }
-          [[ "$steps" =~ ^[0-9]+$ ]] || { echo "::error::steps must be a number"; exit 1; }
+          [[ "$steps" =~ ^[1-9][0-9]*$ ]] || { echo "::error::steps must be a positive integer"; exit 1; }
           [[ "$version" != 0.0.* ]] || { echo "::error::0.0.x were nanoGPT releases; a LoRA release is 0.1.0 or later"; exit 1; }
           echo "marola-gpt $version: steps $steps, dry_run $dry_run"
           { echo "version=$version"; echo "dry_run=$dry_run"; echo "steps=$steps"; } >> "$GITHUB_OUTPUT"
 
-      - name: Python with sea/requirements.txt (torch for the CPU)
+      - name: Install the Inkling CUDA environment
         run: |
-          python3 -m venv .tmp/venv
-          .tmp/venv/bin/pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-          .tmp/venv/bin/pip install --quiet -r sea/requirements.txt
+          python3 -m venv .tmp/inkling-venv
+          bash sea/install-inkling.sh .tmp/inkling-venv/bin/python
 
-      # Tucano-2b4 is about 4.9 GB in bf16; it is downloaded into the runner's Hugging Face cache.
-      - name: Train the LoRA adapter on Tucano-2b4, from the pinned corpus
+      - name: Train the Inkling 2 Mini 4-bit QLoRA adapter
         env:
           STEPS: ${{ steps.plan.outputs.steps }}
         run: |
           scripts/corpus-fetch.sh
-          .tmp/venv/bin/python sea/finetune_tucano.py --steps "$STEPS" --device cpu
+          .tmp/inkling-venv/bin/python sea/finetune_tucano.py --steps "$STEPS" --device cuda
 
       - name: The release directory
         env:
           VERSION: ${{ steps.plan.outputs.version }}
-        run: .tmp/venv/bin/python sea/package.py --version "$VERSION"
+        run: .tmp/inkling-venv/bin/python sea/package.py --version "$VERSION"
 
-      - name: Upload to Hugging Face (a tag push, or by hand with dry_run off)
+      - name: Verify the release and optionally upload to Hugging Face
         env:
           VERSION: ${{ steps.plan.outputs.version }}
           DRY_RUN: ${{ steps.plan.outputs.dry_run }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ "$DRY_RUN" = true ]; then
-            .tmp/venv/bin/python sea/publish_hf.py --version "$VERSION"
+            .tmp/inkling-venv/bin/python sea/publish_hf.py --version "$VERSION"
           else
             [ -n "${HF_TOKEN:-}" ] || { echo "::error::the HF_TOKEN secret is not set"; exit 1; }
-            .tmp/venv/bin/python sea/publish_hf.py --version "$VERSION" --yes
+            .tmp/inkling-venv/bin/python sea/publish_hf.py --version "$VERSION" --yes
           fi

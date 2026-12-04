@@ -49,7 +49,7 @@ jobs:
         python3 finetune/build_dataset.py --self-test
         python3 finetune/build_dpo_dataset.py --self-test
 
-  # No workflow is self-hosted since marola-sea-publish.yml was removed (2026-10-14); this keeps it so.
+  # Only the manual marola-gpt publish workflow may target piabrota3.
   runners:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -60,7 +60,8 @@ jobs:
           repository: marola-dev/marola-devkit
           ref: v0.20.4
           path: .tmp/devkit
-      - run: python3 .tmp/devkit/scripts/workflow_runners.py .github/workflows
+      - run: python3 -m pip install PyYAML==6.0.3
+      - run: python3 scripts/check-publish-runner.py python3 .tmp/devkit/scripts/workflow_runners.py
 
   agents:
     uses: marola-dev/marola-devkit/.github/workflows/agents-check.yml@v0.20.4

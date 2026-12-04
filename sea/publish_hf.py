@@ -5,7 +5,7 @@
     python3 sea/publish_hf.py --self-test
 
 The repository is h0ffmann/marola-gpt for now (the owner, 14 October 2026), created public when it
-does not exist: marola-gpt is distributed openly, under Tucano-2b4's Apache-2.0 (--private creates it private instead). The upload is one commit
+does not exist: marola-gpt is distributed openly, under Apache-2.0 (--private creates it private instead). The upload is one commit
 named "marola-gpt <version>" and tagged v<version>; an upload cannot be taken back, so without
 --yes nothing leaves this machine. CHECKSUMS is checked against the files before anything is sent.
 """

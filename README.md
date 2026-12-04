@@ -4,177 +4,82 @@
 
 # marola-ml
 
-<sub>a casa do <b>marola-gpt</b>, um adaptador LoRA sobre o <a href="https://huggingface.co/TucanoBR/Tucano-2b4">Tucano-2b4</a> · <a href="#marola-gpt">o modelo</a> · <a href="#do-corpus-ao-hugging-face">a cadeia</a> · <a href="#licença">licença</a> · <a href="#histórico-do-fork">histórico</a></sub>
+<sub>marola-gpt · <a href="#building-marola-gpt">build</a> · <a href="#running-marola-gpt">execução</a> · <a href="#licença">licença</a></sub>
 
 [![ci](https://img.shields.io/github/actions/workflow/status/marola-dev/marola-ml/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/marola-dev/marola-ml/actions/workflows/ci.yml)
-[![base: TucanoBR/Tucano-2b4](https://img.shields.io/badge/base-TucanoBR%2FTucano--2b4-009c3b?style=flat-square)](https://huggingface.co/TucanoBR/Tucano-2b4)
 [![marola-gpt: SLM educacional](https://img.shields.io/badge/marola--gpt-SLM%20educacional-F2B705?style=flat-square)](#marola-gpt)
 [![Hugging Face: h0ffmann/marola-gpt](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-h0ffmann%2Fmarola--gpt-FFD21E?style=flat-square)](https://huggingface.co/h0ffmann/marola-gpt)
 [![código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-1682D4?style=flat-square)](#licença)
 [![pesos: Apache--2.0](https://img.shields.io/badge/pesos-Apache--2.0-1682D4?style=flat-square)](#licença)
 
-Onde o [marola](https://github.com/marola-dev/marola) faz o próprio modelo de linguagem pequeno, o
-**marola-gpt**: um adaptador LoRA treinado pelo marola no seu corpus de notas sobre o mar e
-segurança no mar, aplicado sobre o Tucano-2b4, um modelo aberto treinado do zero em português do
-Brasil. É uma distribuição educacional, feita às claras e mantida pelo marola.
+O **marola-gpt** é um adaptador treinado no corpus do marola sobre o Inkling 2 Mini.
 </div>
 
-## marola-gpt
+## Building marola-GPT
 
-Desde a 0.1.0, o marola-gpt é o [Tucano-2b4](https://huggingface.co/TucanoBR/Tucano-2b4)
-(2,44 bilhões de parâmetros, Apache-2.0, de Nicholas Kluge Corrêa, Aniket Sen, Sophia Falk e
-Shiza Fatimah) com um adaptador LoRA que o marola treina no
-[marola-corpus](https://github.com/marola-dev/marola-corpus), na versão fixada em
-`corpus.version`. Os pesos do Tucano não mudam: uma release do marola-gpt guarda só o adaptador,
-e a base é baixada do repositório do TucanoBR, na revisão que `sea/finetune_tucano.py` fixa
-([ADR 0004](docs/adr/0004-marola-gpt-sobre-tucano.md)).
+O build baixa o [checkpoint Inkling 2 Mini de 4 bits](https://huggingface.co/unsloth/Inkling-2-Mini-unsloth-bnb-4bit)
+e treina um adaptador QLoRA de texto sobre a versão em `corpus.version`. O checkpoint é fixado
+em [`sea/inkling.py`](sea/inkling.py). O treino usa lotes de um bloco de 128 tokens e mantém o
+adaptador com a menor perda de validação.
 
-| Release | Corpus | Modelo | Treino | Melhor perda de validação |
-|---|---|---|---|---|
-| [0.0.1](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.0.1), 15/10/2026 | v0.1.0: 15 080 caracteres | nanoGPT por caractere, treinado do zero: 4 camadas, 4 cabeças, largura 128; 826 240 parâmetros | 1 000 passos numa CPU hospedada do GitHub | 2,4854 no passo 600 |
-| uma rodada local, 15/10/2026 (não publicada) | v0.1.0: 5 005 tokens do Tucano | Tucano-2b4 na revisão `b8def49a1931` + LoRA r=8 em `q_proj`/`v_proj`; 1 597 440 parâmetros treináveis | 200 passos em 284 s, numa CPU de 4 núcleos e 16 GB | 3,0201 no passo 75 (a base sozinha: 3,1701) |
-| **0.1.0** | v0.1.0 | o mesmo LoRA | `marola-gpt-publish.yml`, tag `marola-gpt-v0.1.0` | ainda não publicada |
-
-O Tucano já escreve português fluente. O que o adaptador acrescenta é pouco, porque o corpus é
-pequeno e está em inglês: a perda de validação cai de 3,17 para 3,02 e volta a subir depois do
-passo 75, quando o adaptador começa a decorar o corpus. O texto continua sem compromisso com os
-fatos. **O marola-gpt não é um assistente, e o texto dele nunca é conselho sobre o mar.**
-
-**Onde ele é distribuído.** No Hugging Face, em `huggingface.co/h0ffmann/marola-gpt`, na conta do
-dono por enquanto, público. A partir da 0.1.0, os pesos seguem a Apache-2.0 do Tucano.
-
-### Pergunte a ele
+**Requisitos.** Linux x86-64, Python 3.11 ou 3.12, `just`, um driver NVIDIA compatível com CUDA
+e uma GPU com 24 GB de VRAM, como a RTX 4090. Reserve espaço para o ambiente CUDA e para o
+cache dos pesos de aproximadamente 14,4 GB. O pico de treino divulgado pela Unsloth é de
+21,1 GB em uma GPU de 24 GB. O consumo e o tempo no `piabrota3` dependem do teste local.
+[Guia de treino da Unsloth](https://unsloth.ai/docs/models/inkling-2-mini/fine-tuning)
 
 ```bash
-nix develop
-export SEA_PYTHON=/path/to/python                 # com sea/requirements.txt instalado
-just marola-gpt-ask "A água-viva"                 # a release mais recente, 120 tokens a mais
-just marola-gpt-ask "Correntes de retorno são" --version 0.1.0 --tokens 200 --temperature 0.8 --seed 1
+python3 -m venv .tmp/inkling-venv
+bash sea/install-inkling.sh .tmp/inkling-venv/bin/python
+export SEA_PYTHON="$PWD/.tmp/inkling-venv/bin/python"
+
+just marola-gpt-train --device cuda --steps 10 --out sea/out-inkling-smoke
+just marola-gpt-train --device cuda
+just marola-gpt-package 0.2.0
 ```
 
-O marola-gpt não é um modelo de chat: ele continua o texto que recebe. `just marola-gpt-ask` baixa
-a release do Hugging Face na tag dela, confere cada arquivo contra o `CHECKSUMS` da release, baixa
-o Tucano-2b4 (cerca de 4,9 GB, só na primeira vez) e roda os dois. Tudo fica no cache do próprio
-Hugging Face (`~/.cache/huggingface`). As releases 0.0.x são do nanoGPT e são recusadas por nome.
+O primeiro treino mede a execução de dez passos em um diretório próprio. O treino padrão pede
+200 passos e pode encerrar antes por perda de validação. O pacote reúne adaptador, licença, card
+e checksums em `sea/release/marola-gpt-0.2.0/`. Use uma versão nova para cada release.
 
-### Contexto e RAG
+### GitHub Actions
 
-O `rag/` indexa o corpus fixado e devolve os trechos que uma pergunta deve receber, com a fonte de
-cada um. É a metade de recuperação do MIP-0092, e é o que mede se o corpus responde antes de o
-modelo tentar:
+Abra **Actions → marola-gpt publish → Run workflow** em `main`. O workflow só tem disparo
+manual. O job requer um runner com nome e label `piabrota3` no host `hoffmann-MS-7D89`.
+O grupo de runners `marola-gpt` deve liberar apenas `marola-ml` e o workflow
+`marola-dev/marola-ml/.github/workflows/marola-gpt-publish.yml@refs/heads/main`.
+O job confere o nome do runner e o hostname antes do checkout.
 
-```bash
-just rag-index                                    # .tmp/knowledge -> .tmp/rag.sqlite
-just rag-query "o que é uma corrente de retorno?" -- --hybrid
-just rag-eval                                     # recall@4 e MRR em rag/golden.json
-just marola-gpt-ask "o que é uma corrente de retorno?" -- --rag-store .tmp/rag.sqlite
-```
-
-O `nomic-embed-text` recebe os prefixos `search_document:`/`search_query:` que ele foi treinado
-para ver; sem eles a recuperação piora (marola-ml#4). O índice guarda a tag e o sha256 do corpus,
-e uma consulta feita com outro modelo de embedding é recusada em vez de responder ruído. O app
-continua sendo quem monta o prompt em produção: o modelo nunca escolhe os trechos.
-
-### GPU ou CPU
-
-Gerar texto e treinar rodam nos dois, com `--device`:
-
-| `--device` | Onde roda |
-|---|---|
-| `auto` (o padrão) | na GPU CUDA, se o torch enxergar uma; senão, na CPU |
-| `cuda` | na GPU, e falha com uma mensagem clara se não houver |
-| `cpu` | na CPU, mesmo com GPU |
-
-```bash
-just marola-gpt-ask "A água-viva" --device cpu
-just marola-gpt-train --device cuda --steps 300
-```
-
-Na CPU, o modelo pede uns 10 GB de RAM. Na GPU, a estimativa (não medida: este ambiente não tem GPU) é de uns 6 GB de memória de vídeo para gerar e uns 8 GB para treinar. Precisa também de
-um torch com CUDA (`pip install torch --index-url https://download.pytorch.org/whl/cu128`), não da
-build só de CPU. Os pesos vão em bf16, como o Tucano foi treinado; numa GPU anterior à Ampere, que
-não tem bf16, vão em float16. O `marola-gpt-publish.yml` sempre treina na CPU do runner hospedado,
-com `--device cpu`, então a publicação não muda de custo.
-
-## Do corpus ao Hugging Face
-
-A cadeia tem quatro passos: o corpus fixado, o treino do adaptador LoRA sobre o Tucano, o
-diretório da release e o upload para `h0ffmann/marola-gpt`. Ela chega ao Hugging Face de dois
-jeitos, e **nunca por merge**:
-
-| Jeito | Você roda | O que publica |
-|---|---|---|
-| [Por tag](#release-por-tag-just-sea-release) (CD) | `just sea-release minor` | o `marola-gpt-publish.yml`, na tag `marola-gpt-vX.Y.Z` enviada |
-| [À mão](#release-manual-no-hugging-face) | `just marola-gpt-publish <v> --yes` na sua máquina | o seu próprio `--yes` |
-
-Um upload não tem volta. Os dois jeitos recusam uma release cujos arquivos não batem com os
-checksums, e um agente não inicia nenhum dos dois: não cria tag, não dispara workflow, não passa
+`dry_run` vem marcado e termina após conferir o pacote. Desmarque-o somente para publicar
+em `h0ffmann/marola-gpt`, com um secret `HF_TOKEN` com escrita nesse repositório.
+Para conferir o pacote localmente, rode `just marola-gpt-publish 0.2.0`. O upload local exige
 `--yes`.
 
-O `sea/corpus.py` é o único leitor do corpus: ele grava em `train_state.json` a tag de
-`corpus.version`, o sha256 do conteúdo e o número de notas. O `just marola-gpt-package` recusa um
-adaptador treinado numa árvore diferente da que está em `.tmp/knowledge`, e o card da release cita
-a tag e o sha256. É assim que a release diz quais notas ela realmente viu.
+## Running marola-GPT
 
-### Release por tag: `just sea-release`
-
-O que publica é uma tag `marola-gpt-vX.Y.Z` num commit de main. `just sea-release` cria essa tag:
-pega a maior tag `marola-gpt-v*`, incrementa, confere que main está limpo, igual ao origin e com o
-CI verde, e então cria e envia a tag. A tag dispara o
-[`marola-gpt-publish.yml`](.github/workflows/marola-gpt-publish.yml) num runner hospedado do
-GitHub, que treina o adaptador sobre o Tucano a partir do corpus fixado, monta a release e sobe
-para `h0ffmann/marola-gpt`, com a tag `vX.Y.Z` lá. Precisa do secret `HF_TOKEN`, um token
-fine-grained do Hugging Face com escrita nesse repositório.
+Para rodar uma release Inkling, use o mesmo ambiente CUDA de
+[`sea/requirements-inkling.txt`](sea/requirements-inkling.txt). Em uma máquina nova, execute
+a criação do venv, o instalador e o `export SEA_PYTHON` da seção de build. O primeiro uso
+baixa e verifica o adaptador da release, baixa a revisão fixada da base e guarda os pesos
+no cache do Hugging Face.
 
 ```bash
-git switch main && git pull
-just sea-release minor --dry-run       # todas as checagens e a tag que seria criada; não envia nada
-just sea-release minor                 # a primeira release LoRA: marola-gpt-v0.1.0
-just sea-release                       # depois, o próximo patch: 0.1.1, 0.1.2, ...
-gh run list --workflow marola-gpt-publish.yml --limit 1    # acompanhe a publicação
+just marola-gpt-ask "A água-viva" --device cuda
+just marola-gpt-sample "A água-viva" --device cuda
 ```
 
-As versões 0.0.x pertencem ao nanoGPT: o script e o workflow recusam uma delas. Uma tag fora de
-main é recusada pelo workflow. Merges, quantos forem, não publicam nada até a próxima tag.
+`ask` roda a release mais recente. Para escolher uma release já publicada, passe
+`--version X.Y.Z`. `sample` usa o adaptador do último build local em `sea/out-marola-gpt/`.
+As releases Tucano da série 0.1.x usam [`sea/requirements.txt`](sea/requirements.txt) e
+também rodam com `--device cpu`.
 
-### Release manual no Hugging Face
-
-Para montar e subir da sua máquina, logado no Hugging Face como `h0ffmann` (`huggingface-cli
-login`, ou `HF_TOKEN` no ambiente). Precisa de Nix, `just` e um Python com
-[`sea/requirements.txt`](sea/requirements.txt) instalado, apontado por `SEA_PYTHON`.
+Para incluir trechos do corpus na entrada, crie o índice com o Ollama e o embedder
+`nomic-embed-text` (veja [RAG](docs/3-development_rag.md)).
 
 ```bash
-nix develop
-export SEA_PYTHON=/path/to/python      # torch (CPU: download.pytorch.org/whl/cpu), transformers, peft, huggingface_hub
-
-just marola-gpt-train                   # 1. o corpus fixado e o adaptador em sea/out-marola-gpt/
-just marola-gpt-sample "A água-viva"    #    veja o que ele aprendeu, antes de virar release
-just marola-gpt-package 0.1.0           # 2. sea/release/marola-gpt-0.1.0/: adaptador, licença, card, checksums
-just marola-gpt-publish 0.1.0           # 3. um dry run: o que iria, e para onde
-just marola-gpt-publish 0.1.0 --yes     # 4. o upload para h0ffmann/marola-gpt, com a tag v0.1.0
-just marola-gpt 0.1.0                   # os passos 1 a 3 de uma vez, terminando no dry run
+just rag-index
+just marola-gpt-ask "O que é uma corrente de retorno?" --rag-store .tmp/rag.sqlite
 ```
-
-`just marola-gpt-train --steps 300 --lr 1e-4` muda o treino, e `--device cuda` treina na GPU ([GPU ou CPU](#gpu-ou-cpu)). Use a mesma versão de uma tag
-`marola-gpt-v*` quando a release precisar bater com ela, e rode a partir do checkout dessa tag
-para o model card citar o commit certo. O workflow também roda à mão (Actions → "marola-gpt
-publish"): é um dry run, a menos que você desmarque `dry_run`.
-
-<details>
-<summary>O que roda onde</summary>
-
-| Passo | Arquivo | De quem |
-|---|---|---|
-| baixar o corpus | `scripts/corpus-fetch.sh` | do marola |
-| ler o corpus | [`sea/prepare_corpus.py`](sea/prepare_corpus.py) | do marola |
-| treinar o adaptador | [`sea/finetune_tucano.py`](sea/finetune_tucano.py) | do marola |
-| a base | [TucanoBR/Tucano-2b4](https://huggingface.co/TucanoBR/Tucano-2b4), revisão `b8def49a1931` | do TucanoBR, Apache-2.0, baixada sem mudança |
-| a release | [`sea/package.py`](sea/package.py) | do marola |
-| o upload | [`sea/publish_hf.py`](sea/publish_hf.py) | do marola |
-| gerar texto | [`sea/ask.py`](sea/ask.py) | do marola |
-| o nanoGPT da 0.0.x | [`sea/nanogpt/`](sea/nanogpt/), conferido por [`sea/fork_check.py`](sea/fork_check.py) | de Andrej Karpathy, MIT |
-
-</details>
 
 ## O resto do marola-ml
 
@@ -208,12 +113,12 @@ just benchmark          # o --benchmark da imagem do app fixada, no seu Ollama, 
 ## Mapa do repositório
 
 ```
-sea/             o marola-gpt: corpus, treino LoRA sobre o Tucano, release, upload, ask
+sea/             o marola-gpt: corpus, treino QLoRA sobre o Inkling, release, upload, ask
 sea/nanogpt/     o nanoGPT de Andrej Karpathy, o código da 0.0.x, conferido por sea/fork_check.py
 rag/             o corpus indexado e consultável: JSON, SQLite, FTS5, o conjunto dourado
 dspy/            a compilação dos prompts que o app reproduz
 finetune/        o caminho Llama 3.2: Modelfile, QLoRA + DPO, datasets, merge e export
-scripts/         o gate de benchmark, os fetches fixados, a release por tag
+scripts/         o gate de benchmark, os fetches fixados e ferramentas de release
 docs/            design, bibliotecas, desenvolvimento, ADRs e as rodadas de benchmark guardadas
 ```
 
@@ -227,7 +132,7 @@ linhas e tem um `--self-test` que roda só com a biblioteca padrão:
 | 3 | `sea/ask.py`, `rag/` | como o adaptador continua um texto, e como os trechos chegam até ele |
 | 4 | `sea/package.py`, `sea/publish_hf.py` | o que uma release leva, e o upload que não tem volta |
 
-`just quality` roda todos os gates do CI, os self-tests incluídos, sem GPU e sem baixar o Tucano.
+`just quality` roda todos os gates do CI, os self-tests incluídos, sem GPU e sem baixar os pesos.
 
 ## Dados e pesos fora do git
 
@@ -244,7 +149,7 @@ Releases fixadas, nunca a árvore de outro repositório: a imagem do app (`marol
 de recursos do app (`resources.version`) e o corpus (`corpus.version`). `just corpus-fetch` e
 `just resources-fetch` desempacotam os dois últimos em `.tmp/`. Os prompts compilados voltam para
 o app como PR; o marola-gpt vai para o Hugging Face, e a base dele é fixada por revisão em
-`sea/finetune_tucano.py`. A tabela completa, com o que fixa cada um, está no
+`sea/inkling.py`. A tabela completa, com o que fixa cada um, está no
 [AGENTS.md](https://github.com/marola-dev/marola-ml/blob/main/AGENTS.md#what-it-consumes-and-produces-mip-0070-54).
 
 ## Documentação
@@ -286,8 +191,9 @@ do devkit.
 
 ## Créditos
 
+- **Thinking Machines Lab** pelo Inkling 2 Mini e **Unsloth** pelo checkpoint de 4 bits.
 - **Nicholas Kluge Corrêa, Aniket Sen, Sophia Falk e Shiza Fatimah**, pelo Tucano (Apache-2.0),
-  a base do marola-gpt desde a 0.1.0
+  a base do marola-gpt na série 0.1.x
   ([doi:10.1016/j.patter.2025.101325](https://doi.org/10.1016/j.patter.2025.101325)).
 - **Andrej Karpathy**, pelo nanoGPT (MIT), o código que treinou o marola-gpt 0.0.x.
 - **Fabio Akita** ([@akitaonrails](https://github.com/akitaonrails)), cujo
@@ -306,10 +212,8 @@ do devkit.
 usar, mudar e distribuir, mantendo o aviso. O código em `sea/nanogpt/` é de Andrej Karpathy, sob a
 própria licença MIT do nanoGPT (`sea/nanogpt/LICENSE`, Copyright (c) 2022 Andrej Karpathy).
 
-**Os pesos do marola-gpt, a partir da 0.1.0, são Apache-2.0**, a licença do Tucano-2b4, de que
-eles derivam ([`sea/LICENSE-Tucano-2b4`](sea/LICENSE-Tucano-2b4), copiada byte a byte). Cada
-release leva essa licença, dá crédito aos autores do Tucano e diz no model card o que o marola
-mudou: só um adaptador LoRA treinado no corpus do marola. A base não é redistribuída. As releases
+**Os adaptadores do marola-gpt são Apache-2.0** a partir da série 0.1.x.
+Cada release leva a licença e o model card identifica a base e os autores. As releases
 0.0.x, treinadas do zero, continuam MIT.
 
 O [`REUSE.toml`](REUSE.toml) diz a licença e o titular de cada arquivo, como no

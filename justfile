@@ -60,14 +60,14 @@ finetune-publish repo gguf base *args:
 
 # Create/update the venv marola-sea trains in — labs/cuda's setup-ml-venv; call its
 # bin/python-cuda afterwards, never bin/python.
-# marola-gpt, marola's own small language model: a LoRA adapter on TucanoBR/Tucano-2b4 (Apache-2.0),
+# marola-gpt, marola's own small language model: a LoRA adapter on Inkling 2 Mini (Apache-2.0),
 # trained on the pinned marola-corpus (docs/adr/0004). The chain: corpus -> LoRA -> release -> Hugging Face.
-# SEA_PYTHON is a Python with sea/requirements.txt installed (default python3). sea/nanogpt keeps 0.0.x's code.
+# SEA_PYTHON is a Python with the Inkling environment installed (default python3). sea/nanogpt keeps 0.0.x's code.
 
 # marola-gpt: the pinned marola-corpus, unpacked into .tmp/knowledge.
 marola-gpt-prepare: corpus-fetch
 
-# marola-gpt: train the LoRA adapter into sea/out-marola-gpt (sea/finetune_tucano.py; --steps N, --lr X, --device auto|cpu|cuda).
+# marola-gpt: train the Inkling QLoRA adapter into sea/out-marola-gpt (sea/finetune_tucano.py; --steps N, --lr X, --device auto|cpu|cuda).
 marola-gpt-train *args="": corpus-fetch
     ${SEA_PYTHON:-python3} sea/finetune_tucano.py {{ args }}
 
@@ -201,7 +201,7 @@ quality: corpus-fetch resources-fetch
     python3 sea/publish_hf.py --self-test
     python3 sea/ask.py --self-test
     python3 -m rag --self-test
-    workflow-runners
+    python3 scripts/check-publish-runner.py workflow-runners
     agents-check
     docs-lint
 

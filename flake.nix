@@ -46,7 +46,7 @@
         # pdoc is `just api-docs`'s generator (MIP-0074 §5.2), not part of devkit.tools' python.
         devShells.default = pkgs.mkShell {
           name = "marola-ml";
-          packages = [ pkgs.ollama pkgs.python3Packages.pdoc ]
+          packages = [ pkgs.ollama pkgs.python3Packages.pdoc pkgs.python3Packages.pyyaml ]
             ++ tools
             ++ pkgs.lib.optionals (system == "x86_64-linux") cuda.lib.${system}.tools;
           shellHook = devkit.shellHook + ''
