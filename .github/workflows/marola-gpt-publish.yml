@@ -29,12 +29,13 @@ jobs:
       labels: [self-hosted, linux, x64, piabrota3]
     timeout-minutes: 120
     steps:
-      - name: Verify the runner and host
+      - name: Verify the runner, host and NVIDIA driver
         env:
           RUNNER_IDENTITY: ${{ runner.name }}
         run: |
           test "$RUNNER_IDENTITY" = piabrota3
           test "$(hostname -s)" = hoffmann-MS-7D89
+          nvidia-smi -L
 
       - uses: actions/checkout@v7
         with:

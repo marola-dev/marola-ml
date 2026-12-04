@@ -37,9 +37,21 @@ CPU is enough for the `tiny` preset; anything from `base` up wants a GPU
 
 ## The self-hosted runner
 
-The manual marola-gpt publish job targets the runner named and labeled `piabrota3` on
-`hoffmann-MS-7D89`, in the workflow-scoped `marola-gpt` runner group. The runner guard checks that job's trigger, main-branch condition and runner
-labels. The devkit guard checks every other workflow.
+Set up the runner in the [marola-dev runner groups](https://github.com/organizations/marola-dev/settings/actions/runner-groups).
+Create the `marola-gpt` group, allow the public `marola-ml` repository, and limit workflow
+access to `marola-dev/marola-ml/.github/workflows/marola-gpt-publish.yml@refs/heads/main`.
+
+In the organization's Actions runner settings, choose **New self-hosted runner → Linux → x64**.
+Download and unpack the runner using GitHub's commands in a dedicated directory, such as
+`~/.marola-runners/marola-ml-piabrota3`. Use the organization registration command and append
+`--runnergroup marola-gpt --name piabrota3 --labels piabrota3`. Start it with `./run.sh` for
+the first build. Check that the new runner is online and `nvidia-smi -L` lists the 4090 on
+`hoffmann-MS-7D89`. The existing marola-site runner can keep its own registration.
+
+After the workflow change is merged, use **Actions → marola-gpt publish → Run workflow** on
+`main`. For the first run, use a new version, set `steps` to `10`, and leave `dry_run` checked.
+The workflow checks the runner and host before starting. The devkit runner guard checks
+every other workflow.
 
 ## CI
 

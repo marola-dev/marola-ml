@@ -178,6 +178,7 @@ def train(
         "trainable_params": trainable,
         "device": device,
         "seconds": round(time.time() - t0),
+        "peak_cuda_gib": round(torch.cuda.max_memory_reserved() / 1024**3, 2),
         **provenance,
     }
     (out / "train_state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
@@ -258,7 +259,7 @@ def main() -> int:
     )
     print(
         f"finetune_tucano: best val loss {s['best_val_loss']} at step {s['best_step']} "
-        f"of {s['steps']} ({s['seconds']}s) -> {a.out}"
+        f"of {s['steps']} ({s['seconds']}s, {s['peak_cuda_gib']} GiB peak CUDA reserved) -> {a.out}"
     )
     return 0
 
