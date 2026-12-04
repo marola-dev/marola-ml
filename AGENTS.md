@@ -20,7 +20,7 @@ Non-negotiable in every marola repo; a repo may make these stricter, never loose
 ## What this repo is
 
 marola's offline Python, none of it on the app's request path: the DSPy prompt compile, the
-fine-tune (marola-sea), and the benchmark gate with its kept runs.
+fine-tune (marola-sea and marola-gpt), the RAG harness, and the benchmark gate with its kept runs.
 
 - `dspy/`: compiles the summarizer and reviewer prompts the app replays
   (`recommendation_prompt.json`, `review_prompt.json`). It calls an LLM many times, so it is a
@@ -28,6 +28,12 @@ fine-tune (marola-sea), and the benchmark gate with its kept runs.
 - `finetune/`: the Tier 1 Modelfile, the Tier 2 QLoRA + DPO recipe, dataset builders, merge/export,
   the Hugging Face publish. Torch, peft and trl stay behind lazy imports, so every script's
   `--self-test` runs on the standard library.
+- `sea/`: marola-gpt, the LoRA adapter on Tucano-2b4. `corpus.py` is the one reader of the pinned
+  notes and records their tag, sha256 and file count; `finetune_tucano.py` trains with early
+  stopping; `package.py` refuses an adapter trained on a different corpus tree.
+- `rag/`: chunks the pinned corpus exactly as the app does, embeds it with `nomic-embed-text` (task
+  prefixes included), and stores it in a JSON index or one SQLite file with FTS5 and optional
+  `sqlite-vec`. `rag/golden.json` is the starter retrieval set.
 - `scripts/benchmark_gate.py` and `docs/benchmarks/`: the promotion gate and the kept runs it
   compares against. `scripts/analyze_training.py`, `scripts/marola-sea-pull.sh`: a training run's
   report, and pulling the published model into Ollama.
@@ -41,7 +47,7 @@ fine-tune (marola-sea), and the benchmark gate with its kept runs.
 |---|---|---|
 | app → ml | The app image, whose `--benchmark` is the benchmark runner | `marola-image` (`ghcr.io/marola-dev/marola-app:jvm-<sha>@sha256:<digest>`, `scripts/app-image.sh`) |
 | app → ml | The resources tarball `ml-resources-<tag>.tar.gz` on an app release: the compiled prompts, `sea_lore.json`, `benchmark_questions.json`. marola-app's `release.yml` attaches it to each `v*` tag | `resources.version`; `just resources-fetch` unpacks it into `.tmp/resources` |
-| corpus → ml | `marola-corpus-<tag>.tar.gz` | `corpus.version`; `just corpus-fetch` unpacks it into `.tmp/knowledge` |
+| corpus → ml | `marola-corpus-<tag>.tar.gz`; the adapter records the tag and a content sha256 | `corpus.version`; `just corpus-fetch` unpacks it into `.tmp/knowledge` |
 | ml → app | The compiled prompts, as a PR to the app's `core/src/main/resources/` (`compile-prompt.yml`) | The files in the app |
 | ml → users | `ghcr.io/marola-dev/marola-ml:local` (`docker-local.yml`); marola-gpt on Hugging Face (`marola-gpt-publish.yml`) | Image tag; model repo |
 | ml → umbrella | `README.md` and `docs/` (`notify-umbrella.yml`); pdoc of `finetune/` and `scripts/` on the `api-docs` branch (`ci.yml`'s `api-docs` job) | Pulled by the aggregator |
@@ -58,6 +64,8 @@ just quality                 # every gate CI runs (fetches the pinned corpus and
 just finetune-dataset        # finetune/data/{train,eval}.jsonl
 just benchmark               # the pinned app image's --benchmark on the local Ollama, then the gate
 just compile-prompt          # DSPy into .tmp/compiled (costs LLM calls; see docs/3-development_prompt-compile.md)
+just rag-index               # the pinned corpus -> .tmp/rag.sqlite (Ollama + nomic-embed-text)
+just rag-eval                # recall@4 and MRR on rag/golden.json
 just api-docs                # <out>/python/ pdoc, as `ci.yml`'s `api-docs` job runs it
 ```
 
@@ -72,9 +80,10 @@ Nix (MIP-0084); a known keyword is `git grep`.
 
 `README.md` is the landing: what the repo is, how to run it, the repo map, its contracts, and
 links. There is no `docs/index.md`. `docs/` holds numbered pages, not directories (MIP-0074 §5.2):
-`1-design` (the three jobs, the module map), `2-libraries`, `3-development` (environment, GPU, the
-self-hosted runner, CI, secrets, cost, publishing, pins) with `_prompt-compile`, `_finetune` and
-`_benchmark-gate` beside it. The H1 is the nav label. `docs/benchmarks/` is the gate's kept record,
+`1-design` (the four jobs, the module map), `2-libraries`, `3-development` (environment, GPU, the
+self-hosted runner, CI, secrets, cost, publishing, pins) with `_prompt-compile`, `_finetune`,
+`_benchmark-gate` and `_rag` beside it, and `4-research_marola-gpt-base-model` for the serving
+base decision. The H1 is the nav label. `docs/benchmarks/` is the gate's kept record,
 off the site. pdoc output is never committed: `ci.yml`'s `api-docs` job writes it to the `api-docs` branch,
 and the README links it at https://docs.marola.dev/5-Repos/marola-ml/api-docs/python/ (a
 relative `api-docs/python/` from the README is a path outside `docs/`, which the docs build

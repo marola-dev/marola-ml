@@ -57,6 +57,24 @@ a release do Hugging Face na tag dela, confere cada arquivo contra o `CHECKSUMS`
 o Tucano-2b4 (cerca de 4,9 GB, só na primeira vez) e roda os dois. Tudo fica no cache do próprio
 Hugging Face (`~/.cache/huggingface`). As releases 0.0.x são do nanoGPT e são recusadas por nome.
 
+### Contexto e RAG
+
+O `rag/` indexa o corpus fixado e devolve os trechos que uma pergunta deve receber, com a fonte de
+cada um. É a metade de recuperação do MIP-0092, e é o que mede se o corpus responde antes de o
+modelo tentar:
+
+```bash
+just rag-index                                    # .tmp/knowledge -> .tmp/rag.sqlite
+just rag-query "o que é uma corrente de retorno?" -- --hybrid
+just rag-eval                                     # recall@4 e MRR em rag/golden.json
+just marola-gpt-ask "o que é uma corrente de retorno?" -- --rag-store .tmp/rag.sqlite
+```
+
+O `nomic-embed-text` recebe os prefixos `search_document:`/`search_query:` que ele foi treinado
+para ver; sem eles a recuperação piora (marola-ml#4). O índice guarda a tag e o sha256 do corpus,
+e uma consulta feita com outro modelo de embedding é recusada em vez de responder ruído. O app
+continua sendo quem monta o prompt em produção: o modelo nunca escolhe os trechos.
+
 ### GPU ou CPU
 
 Gerar texto e treinar rodam nos dois, com `--device`:
@@ -92,6 +110,11 @@ jeitos, e **nunca por merge**:
 Um upload não tem volta. Os dois jeitos recusam uma release cujos arquivos não batem com os
 checksums, e um agente não inicia nenhum dos dois: não cria tag, não dispara workflow, não passa
 `--yes`.
+
+O `sea/corpus.py` é o único leitor do corpus: ele grava em `train_state.json` a tag de
+`corpus.version`, o sha256 do conteúdo e o número de notas. O `just marola-gpt-package` recusa um
+adaptador treinado numa árvore diferente da que está em `.tmp/knowledge`, e o card da release cita
+a tag e o sha256. É assim que a release diz quais notas ela realmente viu.
 
 ### Release por tag: `just sea-release`
 
@@ -187,6 +210,7 @@ just benchmark          # o --benchmark da imagem do app fixada, no seu Ollama, 
 ```
 sea/             o marola-gpt: corpus, treino LoRA sobre o Tucano, release, upload, ask
 sea/nanogpt/     o nanoGPT de Andrej Karpathy, o código da 0.0.x, conferido por sea/fork_check.py
+rag/             o corpus indexado e consultável: JSON, SQLite, FTS5, o conjunto dourado
 dspy/            a compilação dos prompts que o app reproduz
 finetune/        o caminho Llama 3.2: Modelfile, QLoRA + DPO, datasets, merge e export
 scripts/         o gate de benchmark, os fetches fixados, a release por tag
@@ -198,9 +222,9 @@ linhas e tem um `--self-test` que roda só com a biblioteca padrão:
 
 | Passo | Arquivo | O que se aprende |
 |---|---|---|
-| 1 | `sea/prepare_corpus.py` | das notas do corpus ao texto de treino |
-| 2 | `sea/finetune_tucano.py` | a base fixada, o LoRA, o dispositivo, a perda de validação |
-| 3 | `sea/ask.py` | como o adaptador continua um texto, e a conferência dos checksums |
+| 1 | `sea/corpus.py`, `sea/prepare_corpus.py` | quais notas entram, com que tag e que sha256, e o texto de treino |
+| 2 | `sea/finetune_tucano.py` | a base fixada, o LoRA, o dispositivo, a paciência e a perda de validação |
+| 3 | `sea/ask.py`, `rag/` | como o adaptador continua um texto, e como os trechos chegam até ele |
 | 4 | `sea/package.py`, `sea/publish_hf.py` | o que uma release leva, e o upload que não tem volta |
 
 `just quality` roda todos os gates do CI, os self-tests incluídos, sem GPU e sem baixar o Tucano.
@@ -225,16 +249,19 @@ o app como PR; o marola-gpt vai para o Hugging Face, e a base dele é fixada por
 
 ## Documentação
 
-- [Design](docs/1-design.md): os três trabalhos, nenhum no caminho de uma requisição, e o mapa
+- [Design](docs/1-design.md): os quatro trabalhos, nenhum no caminho de uma requisição, e o mapa
   dos módulos.
 - [Bibliotecas](docs/2-libraries.md): cada biblioteca, modelo e ferramenta fixada, e por quê.
 - [Desenvolvimento](docs/3-development.md): ambiente, GPU, o runner self-hosted, CI, secrets,
   custo e quem pode rodar o quê, publicação, as versões fixadas.
 - [A compilação de prompts](docs/3-development_prompt-compile.md),
   [o fine-tune](docs/3-development_finetune.md),
-  [o gate de benchmark](docs/3-development_benchmark-gate.md): cada trabalho e como rodar.
+  [o gate de benchmark](docs/3-development_benchmark-gate.md),
+  [o RAG](docs/3-development_rag.md): cada trabalho e como rodar.
 - [Avaliação externa](docs/3-development_external-eval.md): os modelos e benchmarks que o marola
   pede a um avaliador externo, e as condições que todo avaliador segue.
+- [Qual base para o marola-gpt no host de 4090](docs/4-research_marola-gpt-base-model.md): SLM,
+  MML e LLM, os candidatos de 2026 e a recomendação para o MIP-0092.
 - Decisões: [ADR 0001](docs/adr/0001-marola-sea-from-nanogpt.md), o fork do nanoGPT;
   [ADR 0002](docs/adr/0002-marolagpt-and-the-restricted-licence.md), a cadeia do modelo (a parte da
   licença foi substituída); [ADR 0003](docs/adr/0003-mit-again-and-the-name-marola-gpt.md), MIT de

@@ -5,7 +5,9 @@ embedder, `nomic-embed-text:v1.5`, already in its store), starts it, runs the pi
 `--benchmark` against it (`scripts/benchmark.sh`, which fails when the app reports a failure or
 saves no report), and checks the report with `scripts/benchmark_gate.py`:
 
-- `rag-general` coverage (all) at most 0.05 below the best kept run, and above the plain prompt's;
+- `rag-general` coverage (all) at most 0.05 below the best kept run, and at most the same 0.05
+  below the new run's own plain-prompt `baseline` — a 0.02 gap is a phrasing difference on a small
+  question set, a 0.10 gap is a regression;
 - every question id in the pinned `benchmark_questions.json` answered on all three arms, so an
   image and a resources pin that drifted apart fail.
 

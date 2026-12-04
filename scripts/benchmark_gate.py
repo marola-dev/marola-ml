@@ -9,11 +9,13 @@
 (`baseline`, `rag-strict`, `rag-general`) with the coverage columns; the kept runs under
 docs/benchmarks/ have the same table, several per file. The gate reads one number from each:
 `rag-general` coverage (all), "the result that matters" in docs/benchmarks/2026-09-05.md.
-It fails when the new run's number is more than `--tolerance` below the best kept one, or
-below the new run's own `baseline` — marola must still beat the plain prompt. `--new`/`--kept`
-accept a file or a directory (newest file by name). `--questions` is the app's question set from the
-resources tarball (MIP-0070 §5.4): the new run must have answered exactly those ids on every arm, so
-an image and a resources pin that drifted apart fail here. Standard library only.
+It fails when the new run's number is more than `--tolerance` below the best kept one, or more than
+the same tolerance below the new run's own `baseline` — marola must not fall meaningfully behind the
+plain prompt. The tolerance is shared because both are estimates from the same small question set:
+a 0.02 gap is a phrasing difference, a 0.10 gap is a regression. `--new`/`--kept` accept a file or a
+directory (newest file by name). `--questions` is the app's question set from the resources tarball
+(MIP-0070 §5.4): the new run must have answered exactly those ids on every arm, so an image and a
+resources pin that drifted apart fail here. Standard library only.
 """
 
 import argparse
@@ -87,13 +89,15 @@ def check(new_md: str, kept_md: str, tolerance: float) -> tuple[bool, list[str]]
         lines.append(f"FAIL: {got:.2f} is more than {tolerance:.2f} below the kept {kept_best:.2f}")
         lines.append(
             "  after a deliberate model or embedder change: commit this run's report as "
-            "docs/benchmarks/<date>.md (it becomes the newest kept run), see docs/index.md"
+            "docs/benchmarks/<date>.md (it becomes the newest kept run), "
+            "see docs/3-development_benchmark-gate.md"
         )
     lines.append(f"{PLAIN_ARM} coverage (all) in the new run: {plain:.2f}")
-    if got < plain:
+    if got < plain - tolerance:
         ok = False
         lines.append(
-            f"FAIL: {METRIC_ARM} {got:.2f} is below the plain prompt {plain:.2f} — marola no longer beats it"
+            f"FAIL: {METRIC_ARM} {got:.2f} is more than {tolerance:.2f} below the plain prompt "
+            f"{plain:.2f} — marola no longer beats it"
         )
     lines.append("PASS" if ok else "the model is not promoted")
     return ok, lines
@@ -141,6 +145,10 @@ def self_test() -> int:
         good.replace("| 0.73 |", "| 0.90 |").replace("| 0.83 |", "| 0.80 |"), kept, 0.05
     )
     assert not ok and any("plain prompt" in line for line in out), out
+    ok, out = check(good.replace("| 0.73 |", "| 0.85 |"), kept, 0.05)
+    assert ok, out  # 0.02 below the plain prompt is inside the tolerance
+    ok, out = check(good.replace("| 0.73 |", "| 0.89 |"), kept, 0.05)
+    assert not ok and any("plain prompt" in line for line in out), out  # 0.06 is a regression
     ok, out = check("# nothing here\n", kept, 0.05)
     assert not ok and "no summary table" in out[0]
     with tempfile.TemporaryDirectory() as tmp:

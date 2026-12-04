@@ -19,7 +19,7 @@ jobs:
   static:
     uses: marola-dev/marola-devkit/.github/workflows/static-ci.yml@v0.20.4
     with:
-      hadolint-version: "2.14.0"
+      hadolint-version: "2.15.1"
       hadolint-files: Dockerfile.local
       shellcheck-files: scripts/*.sh
       extra-commands: |
@@ -29,7 +29,7 @@ jobs:
   python:
     uses: marola-dev/marola-devkit/.github/workflows/python-ci.yml@v0.20.4
     with:
-      ruff-version: "0.16.5"
+      ruff-version: "0.17.6"
       self-test-commands: |
         scripts/corpus-fetch.sh --self-test
         scripts/resources-fetch.sh --self-test
@@ -42,6 +42,8 @@ jobs:
         python3 finetune/train_lora.py --self-test
         python3 finetune/preflight.py --self-test
         python3 finetune/merge_export.py --self-test
+        python3 sea/corpus.py --self-test
+        python3 -m rag --self-test
         scripts/corpus-fetch.sh
         scripts/resources-fetch.sh
         python3 finetune/build_dataset.py --self-test
@@ -56,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: marola-dev/marola-devkit
-          ref: v0.4.1
+          ref: v0.20.4
           path: .tmp/devkit
       - run: python3 .tmp/devkit/scripts/workflow_runners.py .github/workflows
 
@@ -71,7 +73,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - run: pipx run reuse==5.0.2 lint
+      - run: pipx run reuse==6.3.0 lint
 
   # A called workflow's jobs can never exceed this; only its publish job writes (MIP-0074 §5.2).
   api-docs:

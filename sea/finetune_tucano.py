@@ -5,10 +5,12 @@
 
 The base is downloaded from Hugging Face at BASE_REVISION into its own cache and never changed:
 only a LoRA adapter on the attention projections is trained, so it fits a GitHub-hosted CPU
-runner (4 cores, 16 GB); --device picks a CUDA GPU when there is one (pick_device). The pinned corpus (`just corpus-fetch`, read the way
-sea/prepare_corpus.py reads it) is tokenized with Tucano's tokenizer and cut into blocks of
---block tokens; every tenth block is held out for validation. The adapter with the lowest
-validation loss is kept in --out, with train_state.json beside it (sea/package.py reads both).
+runner (4 cores, 16 GB); --device picks a CUDA GPU when there is one (pick_device). The pinned corpus (`just corpus-fetch`, read through
+`sea/corpus.py`) is tokenized with Tucano's tokenizer and cut into blocks of --block tokens; every
+tenth block is held out for validation. The adapter with the lowest validation loss is kept in
+--out, with train_state.json beside it (sea/package.py reads both). --patience stops after that
+many evaluations without an improvement: the first run's loss rose after step 75 because a corpus
+this small is memorised, and the flag keeps that run from overwriting a better adapter.
 Needs torch, transformers and peft (sea/requirements.txt); the self-test needs none of them.
 """
 
@@ -20,6 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from corpus import facts as corpus_facts  # noqa: E402
 from prepare_corpus import CORPUS, read_corpus  # noqa: E402
 
 # Apache-2.0 (sea/LICENSE-Tucano-2b4). The revision is pinned so a release names the exact base.
@@ -34,9 +37,17 @@ def blocks(ids: list[int], size: int) -> tuple[list[list[int]], list[list[int]]]
     chunks = [ids[i : i + size] for i in range(0, len(ids) - size + 1, size)]
     if len(chunks) < 2:
         raise SystemExit(f"finetune_tucano: {len(ids)} tokens make fewer than two blocks of {size}")
-    val = [c for i, c in enumerate(chunks) if i % 10 == 9] or chunks[-1:]
-    train = [c for i, c in enumerate(chunks) if i % 10 != 9 and c is not val[-1]]
+    held = set(range(9, len(chunks), 10))
+    if not held:
+        held = {len(chunks) - 1}
+    val = [c for i, c in enumerate(chunks) if i in held]
+    train = [c for i, c in enumerate(chunks) if i not in held]
     return train, val
+
+
+def stalled(patience: int, since_best: int) -> bool:
+    """Whether --patience says this run has stopped improving; 0 keeps training to the last step."""
+    return patience > 0 and since_best >= patience
 
 
 def pick_device(want: str, cuda: bool) -> str:
@@ -61,13 +72,25 @@ def dtype_for(device: str):
 
 
 def train(
-    steps: int, block: int, lr: float, eval_every: int, out: Path, corpus: Path, device: str
+    steps: int,
+    block: int,
+    lr: float,
+    eval_every: int,
+    out: Path,
+    corpus: Path,
+    device: str,
+    seed: int = 1337,
+    patience: int = 3,
+    grad_clip: float = 1.0,
 ) -> dict:
     import torch
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    torch.manual_seed(1337)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    provenance = corpus_facts(corpus)
     tok = AutoTokenizer.from_pretrained(BASE, revision=BASE_REVISION)
     ids = tok(read_corpus(corpus), add_special_tokens=False)["input_ids"]
     tr, va = blocks(ids, block)
@@ -91,16 +114,22 @@ def train(
         model.train()
         return v
 
-    best, best_step, t0 = val_loss(), 0, time.time()
+    best, best_step, stale, stopped_at, t0 = val_loss(), 0, 0, 0, time.time()
     print(
-        f"finetune_tucano: {len(ids)} tokens, {len(tr)}+{len(va)} blocks of {block}, "
-        f"{trainable:,} trainable, on {device}; step 0 val {best:.4f}",
+        f"finetune_tucano: marola-corpus {provenance['corpus_version']} "
+        f"({provenance['corpus_sha256'][:12]}), {len(ids)} tokens, "
+        f"{len(tr)}+{len(va)} blocks of {block}, {trainable:,} trainable, on {device}; "
+        f"step 0 val {best:.4f}",
         file=sys.stderr,
     )
     model.train()
     for step in range(1, steps + 1):
         loss = loss_of([tr[(step - 1) % len(tr)]])
         loss.backward()
+        if grad_clip > 0:
+            torch.nn.utils.clip_grad_norm_(
+                [p for p in model.parameters() if p.requires_grad], grad_clip
+            )
         opt.step()
         opt.zero_grad()
         if step % eval_every == 0 or step == steps:
@@ -110,8 +139,18 @@ def train(
                 file=sys.stderr,
             )
             if v < best:
-                best, best_step = v, step
+                best, best_step, stale = v, step, 0
                 model.save_pretrained(out)
+            else:
+                stale += 1
+                if stalled(patience, stale):
+                    stopped_at = step
+                    print(
+                        f"  early stop at {step}: {stale} evaluations without improvement "
+                        f"(best {best:.4f} at {best_step})",
+                        file=sys.stderr,
+                    )
+                    break
     if best_step == 0:
         model.save_pretrained(out)  # no step beat the base; the release still needs an adapter
     state = {
@@ -119,13 +158,20 @@ def train(
         "base_revision": BASE_REVISION,
         "lora": LORA,
         "steps": steps,
+        "stopped_at": stopped_at,
         "best_step": best_step,
         "best_val_loss": round(best, 4),
         "tokens": len(ids),
         "block": block,
+        "eval_every": eval_every,
+        "lr": lr,
+        "seed": seed,
+        "patience": patience,
+        "grad_clip": grad_clip,
         "trainable_params": trainable,
         "device": device,
         "seconds": round(time.time() - t0),
+        **provenance,
     }
     (out / "train_state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     return state
@@ -145,6 +191,12 @@ def self_test() -> int:
     ok(not any(b in tr for b in va), "no block is in both splits")
     tr, va = blocks(list(range(30)), 10)
     ok(len(va) == 1 and va[0] not in tr, "a short corpus still holds one block out")
+    tr, va = blocks(list(range(25)), 10)
+    ok(
+        va == [list(range(10, 20))] and tr == [list(range(0, 10))],
+        "a corpus too short for the tenth block holds the last one out",
+    )
+    ok(not stalled(3, 2) and stalled(3, 3) and not stalled(0, 99), "patience stops only after N")
     try:
         blocks(list(range(15)), 10)
         ok(False, "fewer than two blocks is refused")
@@ -178,11 +230,25 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--corpus", type=Path, default=CORPUS)
     ap.add_argument("--device", default="auto", help="auto (a CUDA GPU if any), cpu or cuda")
+    ap.add_argument("--seed", type=int, default=1337)
+    ap.add_argument("--patience", type=int, default=3, help="evals without improvement; 0 disables")
+    ap.add_argument("--grad-clip", type=float, default=1.0, help="max grad norm; 0 disables")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
-    s = train(a.steps, a.block, a.lr, a.eval_every, a.out, a.corpus, a.device)
+    s = train(
+        a.steps,
+        a.block,
+        a.lr,
+        a.eval_every,
+        a.out,
+        a.corpus,
+        a.device,
+        a.seed,
+        a.patience,
+        a.grad_clip,
+    )
     print(
         f"finetune_tucano: best val loss {s['best_val_loss']} at step {s['best_step']} "
         f"of {s['steps']} ({s['seconds']}s) -> {a.out}"
