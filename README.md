@@ -7,7 +7,6 @@
 <sub>marola-gpt · <a href="#building-marola-gpt">build</a> · <a href="#running-marola-gpt">execução</a> · <a href="#licença">licença</a></sub>
 
 [![ci](https://img.shields.io/github/actions/workflow/status/marola-dev/marola-ml/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/marola-dev/marola-ml/actions/workflows/ci.yml)
-[![marola-gpt: SLM educacional](https://img.shields.io/badge/marola--gpt-SLM%20educacional-F2B705?style=flat-square)](#marola-gpt)
 [![Hugging Face: h0ffmann/marola-gpt](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-h0ffmann%2Fmarola--gpt-FFD21E?style=flat-square)](https://huggingface.co/h0ffmann/marola-gpt)
 [![código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-1682D4?style=flat-square)](#licença)
 [![pesos: Apache--2.0](https://img.shields.io/badge/pesos-Apache--2.0-1682D4?style=flat-square)](#licença)
@@ -19,13 +18,16 @@ O **marola-gpt** é um adaptador treinado no corpus do marola sobre o Inkling 2 
 
 O build baixa o [checkpoint Inkling 2 Mini de 4 bits](https://huggingface.co/unsloth/Inkling-2-Mini-unsloth-bnb-4bit)
 e treina um adaptador QLoRA de texto sobre a versão em `corpus.version`. O checkpoint é fixado
-em [`sea/inkling.py`](sea/inkling.py). O treino usa lotes de um bloco de 128 tokens e mantém o
-adaptador com a menor perda de validação.
+em [`sea/inkling.py`](sea/inkling.py). O treino usa lotes de um bloco de 128 tokens,
+ajusta apenas as projeções de atenção Q e V e mantém o adaptador com a menor perda de validação.
 
-**Requisitos.** Linux x86-64, Python 3.11 ou 3.12, `just`, um driver NVIDIA compatível com CUDA
+**Requisitos.** Linux x86-64, Python 3.11 ou 3.12, `just`, driver NVIDIA compatível com CUDA
 e uma GPU com 24 GB de VRAM, como a RTX 4090. Reserve espaço para o ambiente CUDA e para o
-cache dos pesos de aproximadamente 14,4 GB. O pico de treino divulgado pela Unsloth é de
-21,1 GB em uma GPU de 24 GB. O consumo e o tempo no `piabrota3` dependem do teste local.
+cache dos pesos de aproximadamente 14,4 GB. Verifique o driver com `nvidia-smi -L` antes do build.
+
+No `piabrota3`, dez passos passaram em **2 min 23 s** com os pesos em cache,
+incluindo **62 s** após a validação inicial. O pico reservado pelo PyTorch foi de
+**19,63 GiB**. O tempo de 200 passos ainda não foi medido.
 [Guia de treino da Unsloth](https://unsloth.ai/docs/models/inkling-2-mini/fine-tuning)
 
 ```bash
@@ -48,7 +50,8 @@ Abra **Actions → marola-gpt publish → Run workflow** em `main`. O workflow s
 manual. O job requer um runner com nome e label `piabrota3` no host `hoffmann-MS-7D89`.
 O grupo de runners `marola-gpt` deve liberar apenas `marola-ml` e o workflow
 `marola-dev/marola-ml/.github/workflows/marola-gpt-publish.yml@refs/heads/main`.
-O job confere o nome do runner e o hostname antes do checkout.
+O job confere o nome do runner, o hostname e o driver NVIDIA antes do checkout.
+Veja [como registrar o runner](docs/3-development.md#the-self-hosted-runner).
 
 `dry_run` vem marcado e termina após conferir o pacote. Desmarque-o somente para publicar
 em `h0ffmann/marola-gpt`, com um secret `HF_TOKEN` com escrita nesse repositório.

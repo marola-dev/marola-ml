@@ -9,7 +9,6 @@ for the CUDA environment and training commands, and
 
 The notes below record the 0.1.x Tucano build and its measured CPU training run.
 
-
 marola-gpt, marola's own model, is built here. From 0.1.0 it is a LoRA adapter that marola trains
 on its own corpus notes, on top of [TucanoBR/Tucano-2b4](https://huggingface.co/TucanoBR/Tucano-2b4)
 (Apache-2.0, pinned by revision in [`finetune_tucano.py`](finetune_tucano.py)); the base is

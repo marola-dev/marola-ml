@@ -6,12 +6,10 @@
     python3 sea/ask.py "o que é uma corrente de retorno?" --rag-store .tmp/rag.sqlite
     python3 sea/ask.py --self-test
 
-marola-gpt is not a chat model: it continues the text it is given. A release on h0ffmann/marola-gpt
-(sea/publish_hf.py's REPO) is a LoRA adapter; this downloads it at its tag v<version>, checks every
-file against the release's CHECKSUMS, downloads the base (sea/finetune_tucano.py's BASE at
-BASE_REVISION) and runs both on a CUDA GPU when there is one, else on the CPU (--device). Both land in Hugging Face's own cache
-(~/.cache/huggingface, or HF_HOME), so a second call does not download again. Needs torch,
-transformers, peft and huggingface_hub (sea/requirements.txt).
+The CLI continues the given text. It downloads the tagged adapter, verifies CHECKSUMS,
+then loads the base named in the adapter configuration. Inkling uses the pinned 4-bit CUDA
+environment from sea/install-inkling.sh. The older Tucano adapters also run on CPU using
+sea/requirements.txt. Hugging Face caches the downloaded files in HF_HOME.
 """
 
 import argparse
@@ -139,7 +137,7 @@ def generate(
         model = PeftModel.from_pretrained(base, str(adapter)).to(device).eval()
     else:
         raise SystemExit(f"ask: unsupported adapter base {base_name!r}")
-    print(f"ask: on {device}", file=sys.stderr)
+    print(f"ask: {base_name} on {device}", file=sys.stderr)
     torch.manual_seed(seed)
     ids = tok(prompt, return_tensors="pt").to(device)
     with torch.no_grad():
@@ -234,7 +232,7 @@ def main() -> int:
         for passage in passages:
             print(f"ask: source {passage.source or '—'}", file=sys.stderr)
         prompt = build_prompt(a.prompt, passages, a.lang)
-    print(f"ask: marola-gpt {label}, on {BASE}", file=sys.stderr)
+    print(f"ask: marola-gpt {label}", file=sys.stderr)
     print(generate(adapter, prompt, a.tokens, a.temperature, a.top_k, a.seed, a.device))
     return 0
 
