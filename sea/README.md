@@ -1,5 +1,15 @@
 # sea: marola-gpt
 
+The current marola-gpt build uses a text-only QLoRA adapter on Inkling 2 Mini with the
+pinned Unsloth bitsandbytes checkpoint. See [Building marola-GPT](../README.md#building-marola-gpt)
+for the CUDA environment and training commands, and
+[Running marola-GPT](../README.md#running-marola-gpt) for inference.
+
+## Earlier Tucano releases
+
+The notes below record the 0.1.x Tucano build and its measured CPU training run.
+
+
 marola-gpt, marola's own model, is built here. From 0.1.0 it is a LoRA adapter that marola trains
 on its own corpus notes, on top of [TucanoBR/Tucano-2b4](https://huggingface.co/TucanoBR/Tucano-2b4)
 (Apache-2.0, pinned by revision in [`finetune_tucano.py`](finetune_tucano.py)); the base is
@@ -11,15 +21,8 @@ under Andrej Karpathy's MIT License ([`nanogpt/LICENSE`](nanogpt/LICENSE)).
 
 ## Build it
 
-```bash
-# a Python with sea/requirements.txt installed (CPU: torch from download.pytorch.org/whl/cpu)
-export SEA_PYTHON=/path/to/python
-just marola-gpt-train                  # the pinned corpus -> a LoRA adapter in out-marola-gpt/ (--steps, --lr, --device, --patience, --seed)
-just marola-gpt-sample "A água-viva"   # text from that adapter on Tucano-2b4
-just marola-gpt-package 0.1.0          # release/marola-gpt-0.1.0/: adapter, LICENSE, README.md, CHECKSUMS
-just marola-gpt-publish 0.1.0          # a dry run; --yes uploads to huggingface.co/h0ffmann/marola-gpt (public)
-just marola-gpt-model                  # pull the pinned GGUF and create the `marola-gpt` Ollama model
-```
+A published Tucano adapter can still be run with `just marola-gpt-ask "A água-viva" --version 0.1.0`
+using the dependencies in `sea/requirements.txt`.
 
 `sea/corpus.py` is the one reader of the pinned notes. `train_state.json` records the corpus tag,
 its content sha256 and the file count, and `package.py` refuses an adapter trained on a different

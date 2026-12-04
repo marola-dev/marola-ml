@@ -15,6 +15,7 @@ transformers, peft and huggingface_hub (sea/requirements.txt).
 """
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -105,16 +106,39 @@ def generate(
 ) -> str:
     if not prompt:
         raise SystemExit("ask: give a prompt to continue")
-    import torch
-    from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from inkling import BASE as inkling_base
+    from inkling import REVISION as inkling_revision
+    from inkling import load
 
-    tok = AutoTokenizer.from_pretrained(BASE, revision=BASE_REVISION)
-    device = pick_device(device, torch.cuda.is_available())
-    base = AutoModelForCausalLM.from_pretrained(
-        BASE, revision=BASE_REVISION, dtype=dtype_for(device)
-    )
-    model = PeftModel.from_pretrained(base, str(adapter)).to(device).eval()
+    config = json.loads((adapter / "adapter_config.json").read_text(encoding="utf-8"))
+    base_name = config.get("base_model_name_or_path")
+    if base_name == inkling_base:
+        if config.get("revision") != inkling_revision:
+            raise SystemExit("ask: unsupported Inkling base revision")
+        if device == "cpu":
+            raise SystemExit("ask: Inkling inference requires CUDA")
+        from unsloth import FastModel  # isort: skip
+        import torch
+        from peft import PeftModel
+
+        device = pick_device("cuda", torch.cuda.is_available())
+        base, processor = load(2048)
+        model = PeftModel.from_pretrained(base, str(adapter))
+        FastModel.for_inference(model)
+        tok = getattr(processor, "tokenizer", processor)
+    elif base_name == BASE:
+        import torch
+        from peft import PeftModel
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        tok = AutoTokenizer.from_pretrained(BASE, revision=BASE_REVISION)
+        device = pick_device(device, torch.cuda.is_available())
+        base = AutoModelForCausalLM.from_pretrained(
+            BASE, revision=BASE_REVISION, dtype=dtype_for(device)
+        )
+        model = PeftModel.from_pretrained(base, str(adapter)).to(device).eval()
+    else:
+        raise SystemExit(f"ask: unsupported adapter base {base_name!r}")
     print(f"ask: on {device}", file=sys.stderr)
     torch.manual_seed(seed)
     ids = tok(prompt, return_tensors="pt").to(device)

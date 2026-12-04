@@ -1,17 +1,8 @@
-"""finetune_tucano: marola-gpt as a LoRA adapter on TucanoBR/Tucano-2b4, trained on marola's corpus.
+"""Train a text-only Inkling 2 Mini QLoRA adapter on the pinned marola corpus.
 
-    python3 sea/finetune_tucano.py [--steps 200] [--out sea/out-marola-gpt]
-    python3 sea/finetune_tucano.py --self-test
-
-The base is downloaded from Hugging Face at BASE_REVISION into its own cache and never changed:
-only a LoRA adapter on the attention projections is trained, so it fits a GitHub-hosted CPU
-runner (4 cores, 16 GB); --device picks a CUDA GPU when there is one (pick_device). The pinned corpus (`just corpus-fetch`, read through
-`sea/corpus.py`) is tokenized with Tucano's tokenizer and cut into blocks of --block tokens; every
-tenth block is held out for validation. The adapter with the lowest validation loss is kept in
---out, with train_state.json beside it (sea/package.py reads both). --patience stops after that
-many evaluations without an improvement: the first run's loss rose after step 75 because a corpus
-this small is memorised, and the flag keeps that run from overwriting a better adapter.
-Needs torch, transformers and peft (sea/requirements.txt); the self-test needs none of them.
+The original Tucano base constants are retained for older releases in ask.py.
+The trainer keeps the existing corpus split and validation-based checkpoint selection.
+Install the CUDA dependencies with sea/install-inkling.sh.
 """
 
 import argparse
@@ -29,7 +20,7 @@ from prepare_corpus import CORPUS, read_corpus  # noqa: E402
 BASE = "TucanoBR/Tucano-2b4"
 BASE_REVISION = "b8def49a1931508a7cedc1f3fd6ff163515b0983"
 OUT = HERE / "out-marola-gpt"
-LORA = {"r": 8, "lora_alpha": 16, "lora_dropout": 0.05, "target_modules": ["q_proj", "v_proj"]}
+LORA = {"r": 8, "lora_alpha": 16, "lora_dropout": 0, "target_modules": ["q_proj", "v_proj"]}
 
 
 def blocks(ids: list[int], size: int) -> tuple[list[list[int]], list[list[int]]]:
@@ -83,29 +74,40 @@ def train(
     patience: int = 3,
     grad_clip: float = 1.0,
 ) -> dict:
+    from unsloth import FastModel  # isort: skip
     import torch
-    from peft import LoraConfig, get_peft_model
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from bitsandbytes.optim import AdamW8bit
+    from inkling import BASE as inkling_base
+    from inkling import REVISION as inkling_revision
+    from inkling import load
 
+    device = pick_device(device, torch.cuda.is_available())
+    if device != "cuda":
+        raise SystemExit("Inkling QLoRA requires a CUDA GPU")
     torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
+    torch.cuda.manual_seed_all(seed)
     provenance = corpus_facts(corpus)
-    tok = AutoTokenizer.from_pretrained(BASE, revision=BASE_REVISION)
+    model, processor = load(block)
+    tok = getattr(processor, "tokenizer", processor)
     ids = tok(read_corpus(corpus), add_special_tokens=False)["input_ids"]
     tr, va = blocks(ids, block)
-    device = pick_device(device, torch.cuda.is_available())
-    model = AutoModelForCausalLM.from_pretrained(
-        BASE, revision=BASE_REVISION, dtype=dtype_for(device)
+    model = FastModel.get_peft_model(
+        model,
+        r=LORA["r"],
+        lora_alpha=LORA["lora_alpha"],
+        lora_dropout=0,
+        target_modules=LORA["target_modules"],
+        finetune_vision_layers=False,
+        finetune_mlp_modules=False,
+        use_gradient_checkpointing="unsloth",
+        random_state=seed,
     )
-    model = model.to(device)
-    model = get_peft_model(model, LoraConfig(task_type="CAUSAL_LM", **LORA))
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr)
+    opt = AdamW8bit([p for p in model.parameters() if p.requires_grad], lr=lr)
 
     def loss_of(batch: list[list[int]]) -> torch.Tensor:
         x = torch.tensor(batch, device=device)
-        return model(input_ids=x, labels=x).loss
+        return model(input_ids=x, attention_mask=torch.ones_like(x), labels=x, use_cache=False).loss
 
     def val_loss() -> float:
         model.eval()
@@ -153,9 +155,14 @@ def train(
                     break
     if best_step == 0:
         model.save_pretrained(out)  # no step beat the base; the release still needs an adapter
+    config_path = out / "adapter_config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["base_model_name_or_path"] = inkling_base
+    config["revision"] = inkling_revision
+    config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     state = {
-        "base": BASE,
-        "base_revision": BASE_REVISION,
+        "base": inkling_base,
+        "base_revision": inkling_revision,
         "lora": LORA,
         "steps": steps,
         "stopped_at": stopped_at,

@@ -1,0 +1,4 @@
+# Shared by building and running Inkling marola-gpt on NVIDIA CUDA.
+# Install with install-inkling.sh, which applies the Transformers override
+# from Unsloth's official Inkling notebook.
+unsloth==2026.12.3

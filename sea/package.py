@@ -28,6 +28,7 @@ SEA = ROOT / "sea"
 sys.path.insert(0, str(SEA))
 from corpus import default_dir  # noqa: E402
 from corpus import facts as corpus_facts  # noqa: E402
+from inkling import BASE as INKLING_BASE  # noqa: E402
 
 ADAPTER = SEA / "out-marola-gpt"
 LICENCE = SEA / "LICENSE-Tucano-2b4"
@@ -46,12 +47,18 @@ def card(version: str, f: dict) -> str:
     sha = f.get("corpus_sha256", "not recorded")[:12]
     stopped = f.get("stopped_at", 0)
     trained = f"{f['steps']} steps" + (f" (early stop at {stopped})" if stopped else "")
+    if f["base"] == INKLING_BASE:
+        credits = "Thinking Machines Lab for Inkling 2 Mini and Unsloth for the 4-bit checkpoint."
+        usage = f'Install the Inkling CUDA environment from marola-ml, then run `just marola-gpt-ask "A água-viva" --version {version}`.'
+    else:
+        credits = "Nicholas Kluge Corrêa, Aniket Sen, Sophia Falk and Shiza Fatimah for Tucano-2b4."
+        usage = f'Run `just marola-gpt-ask "A água-viva" --version {version}` in marola-ml.'
     return f"""---
 license: apache-2.0
 language: [pt]
 base_model: {f["base"]}
 library_name: peft
-tags: [marola, lora, tucano, portuguese, educational]
+tags: [marola, lora, portuguese, educational]
 ---
 
 # {NAME} {version}
@@ -71,28 +78,18 @@ is not advice about the sea.
 
 ## Use it
 
-```python
-from peft import PeftModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
-tok = AutoTokenizer.from_pretrained("{f["base"]}", revision="{f["base_revision"]}")
-base = AutoModelForCausalLM.from_pretrained("{f["base"]}", revision="{f["base_revision"]}")
-model = PeftModel.from_pretrained(base, "h0ffmann/marola-gpt", revision="v{version}")
-```
-
-Or, in a checkout of marola-dev/marola-ml: `just marola-gpt-ask "A água-viva" --version {version}`.
+{usage}
 
 ## Licence
 
-Apache License 2.0 (`LICENSE`), the licence of Tucano-2b4, Copyright Nicholas Kluge Corrêa, Aniket
-Sen, Sophia Falk and Shiza Fatimah. **Modified by marola.dev:** this repository holds only a LoRA
-adapter trained by marola on its own corpus; the base weights are not redistributed here and are
-downloaded from {f["base"]} unchanged. The code that trained it is MIT (marola-dev/marola-ml).
+The adapter is distributed under Apache License 2.0 (`LICENSE`).
+
+**Modified by marola.dev:** this release contains the LoRA adapter trained on marola's corpus.
+Download the base weights from {f["base"]}. The training code is MIT.
 
 ## Credits
 
-Nicholas Kluge Corrêa, Aniket Sen, Sophia Falk and Shiza Fatimah, for Tucano
-([doi:10.1016/j.patter.2025.101325](https://doi.org/10.1016/j.patter.2025.101325)).
+{credits}
 Andrej Karpathy, for nanoGPT, which marola-gpt 0.0.x was trained with.
 """
 
