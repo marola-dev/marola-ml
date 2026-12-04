@@ -35,7 +35,10 @@ jobs:
         run: |
           test "$RUNNER_IDENTITY" = piabrota3
           test "$(hostname -s)" = hoffmann-MS-7D89
-          nvidia-smi -L
+          if ! nvidia-smi -L; then
+            echo "::error::NVIDIA driver preflight failed. Check the loaded kernel module and NVML on piabrota3. If Ubuntu has a pending kernel restart, restart the host and retry."
+            exit 1
+          fi
 
       - uses: actions/checkout@v7
         with:
