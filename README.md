@@ -14,6 +14,16 @@
 O **marola-gpt** é um adaptador treinado no corpus do marola sobre o Inkling 2 Mini.
 </div>
 
+## Releases
+
+| Versão | Formato | Pesos adicionados nesta release | Base necessária | Licença |
+|---|---|---:|---|---|
+| [0.0.1](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.0.1) | nanoGPT treinado do zero | `model.pt`, 3.27 MB | Nenhuma | MIT |
+| [0.2.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.2.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 6.70 MB | Inkling 2 Mini 4-bit, cerca de 14.4 GB | Apache-2.0 |
+
+Os tamanhos são dos arquivos de pesos mostrados no Hugging Face. A release 0.2.0 também
+mantém os arquivos de `0.0.1` no repositório e baixa a base Inkling separadamente para uso.
+
 ## Building marola-GPT
 
 O build baixa o [checkpoint Inkling 2 Mini de 4 bits](https://huggingface.co/unsloth/Inkling-2-Mini-unsloth-bnb-4bit)
