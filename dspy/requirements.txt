@@ -7,7 +7,7 @@ dspy>=3.5.0,<4
 # _init_langfuse_tracing) — both installed unconditionally since the
 # tracing itself is opt-in at runtime via MAROLA_LANGFUSE_PUBLIC_KEY,
 # not at install time.
-langfuse>=5.2.0,<6
+langfuse>=5.3.0,<6
 openinference-instrumentation-dspy
 
 # Optional experiment-ledger logging (see compile_recommendation_prompt.py's
