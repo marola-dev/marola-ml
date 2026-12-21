@@ -4,14 +4,14 @@
 
 # marola-ml
 
-**Modelo padrão para perguntas locais: Mistral 5 Nano Preview (95B, MXFP4).**
+**marola-gpt v0.4.0 · Mistral 5 Nano Preview (95B, MXFP4) para perguntas locais.**
 
 <sub>marola-gpt · <a href="#building-marola-gpt">build</a> · <a href="#running-marola-gpt">execução</a> · <a href="#licença">licença</a></sub>
 
 [![ci](https://img.shields.io/github/actions/workflow/status/marola-dev/marola-ml/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/marola-dev/marola-ml/actions/workflows/ci.yml)
 [![Hugging Face: h0ffmann/marola-gpt](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-h0ffmann%2Fmarola--gpt-FFD21E?style=flat-square)](https://huggingface.co/h0ffmann/marola-gpt)
 [![código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-1682D4?style=flat-square)](#licença)
-[![pesos: Apache--2.0](https://img.shields.io/badge/pesos-Apache--2.0-1682D4?style=flat-square)](#licença)
+[![adaptadores: Apache--2.0](https://img.shields.io/badge/adaptadores-Apache--2.0-1682D4?style=flat-square)](#licença)
 
 O **marola-gpt** responde localmente com Mistral 5 Nano e oferece adaptadores de texto
 treinados no corpus do marola.
@@ -19,11 +19,16 @@ treinados no corpus do marola.
 
 ## Releases
 
-| Versão | Formato | Pesos adicionados nesta release | Base necessária | Licença |
+| Versão | Formato | Pesos adicionados nesta release | Base necessária | Licença dos pesos |
 |---|---|---:|---|---|
+| [0.4.0](https://github.com/marola-dev/marola-ml/releases/tag/v0.4.0) | inferência local com GGUF MXFP4 | nenhum peso novo | [Mistral 5 Nano Preview 95B](https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF/blob/f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf), 53,38 GB | Mistral 5 Ecosystem Open-Weight |
 | [0.0.1](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.0.1) | nanoGPT treinado do zero | `model.pt`, 3.27 MB | Nenhuma | MIT |
 | [0.2.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.2.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 6.70 MB | Inkling 2 Mini 4-bit, cerca de 14.4 GB | Apache-2.0 |
 | [0.3.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.3.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 29.42 MB (29 423 680 bytes) | Muse Glimmer 1.5 30B, 4-bit | Apache-2.0 |
+
+A v0.4.0 é uma release de código no GitHub. O servidor usa o checkpoint original do Nano,
+baixado do Hugging Face com revisão fixada. Execute `just marola-gpt-ask` sem `--version`
+para usar o Nano. As versões de adaptadores continuam disponíveis no Hugging Face.
 
 Os tamanhos são dos arquivos de pesos mostrados no Hugging Face. A release 0.2.0 também
 mantém os arquivos de `0.0.1` no repositório e baixa a base Inkling separadamente para uso.
@@ -33,6 +38,8 @@ mantém os arquivos de `0.0.1` no repositório e baixa a base Inkling separadame
 ![Fluxo do corpus e da base Muse Glimmer para o treino QLoRA e a publicação manual no Hugging Face](docs/img/marola-gpt-architecture.svg)
 
 ### Escopo atual
+
+A execução local usa o Nano como padrão. O diagrama mostra o fluxo de adaptadores Muse Glimmer e do índice RAG.
 
 ![A CLI local roda um adaptador publicado ou treinado localmente e aceita trechos do índice RAG](docs/img/marola-gpt-scope.svg)
 
@@ -323,7 +330,8 @@ O [`REUSE.toml`](REUSE.toml) diz a licença e o titular de cada arquivo, como no
 [umbrella](https://github.com/marola-dev/marola) e nos repositórios da
 [ouroboric-dev](https://github.com/ouroboric-dev), sem cabeçalho por arquivo; o
 [`LICENSES/`](LICENSES) tem os textos, e o CI roda `reuse lint`. Os pesos não entram no
-repositório. O texto da licença Apache-2.0 acompanha cada release.
+repositório. O texto da licença Apache-2.0 acompanha as releases de adaptadores. O checkpoint Nano
+usa a [licença Mistral 5 Ecosystem Open-Weight](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE).
 
 De 14 de outubro de 2026 até a volta ao MIT
 ([ADR 0003](docs/adr/0003-mit-again-and-the-name-marola-gpt.md)), o `main` teve uma licença
