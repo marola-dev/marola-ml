@@ -55,7 +55,7 @@ such as nixpkgs' `llama-cpp` source, which the removed `marola-sea-publish.yml` 
 | docs-lint | the devkit's, `v0.20.4` | `just quality`, and `ci.yml`'s `static` job |
 | reuse | `6.3.0` in CI | `ci.yml`'s `reuse` job; `REUSE.toml` |
 | pdoc | nixpkgs', via `nix develop` (`ci.yml`'s `api-docs` job and locally) | `just api-docs` |
-| llama.cpp | [b13584](https://github.com/ggml-org/llama.cpp/releases/tag/b13584), upstream flake, CUDA 13.5 and SM 8.9 | `marola-gpt-serve` in `nix develop` on piabrota3 (x86_64-linux) |
+| llama.cpp | [b13584](https://github.com/ggml-org/llama.cpp/releases/tag/b13584), upstream flake, CUDA 13.5 and SM 8.9 | `marola-gpt-serve` in `nix develop .#inference` on piabrota3 (x86_64-linux) |
 | CUDA venv helpers | `labs/cuda` flake input (`setup-ml-venv`, `setup-cuda-cache`, `python-cuda`) | `flake.nix`, x86_64-linux only |
 
 Locally, `nix develop` provides the lint tools and the devkit's tools at the flake's versions. The

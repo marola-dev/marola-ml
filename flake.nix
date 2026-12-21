@@ -87,17 +87,26 @@
 
         # Docker is the host's, as in every marola repo: `just benchmark` runs the pinned app image.
         # pdoc is `just api-docs`'s generator (MIP-0074 §5.2), not part of devkit.tools' python.
-        devShells.default = pkgs.mkShell {
-          name = "marola-ml";
-          packages = [ pkgs.ollama pkgs.python3Packages.pdoc pkgs.python3Packages.pyyaml ]
-            ++ tools
-            ++ pkgs.lib.optionals (system == "x86_64-linux") (
-              [ self.packages.${system}.llama-cpp ] ++ cuda.lib.${system}.tools
-            );
-          shellHook = devkit.shellHook + ''
-            git config core.hooksPath .devkit/.githooks 2>/dev/null || true
-            echo "marola-ml dev shell. Run 'just' to see available commands."
-          '';
-        };
+        devShells =
+          let
+            baseShell = {
+              name = "marola-ml";
+              packages = [ pkgs.ollama pkgs.python3Packages.pdoc pkgs.python3Packages.pyyaml ]
+                ++ tools
+                ++ pkgs.lib.optionals (system == "x86_64-linux") cuda.lib.${system}.tools;
+              shellHook = devkit.shellHook + ''
+                git config core.hooksPath .devkit/.githooks 2>/dev/null || true
+                echo "marola-ml dev shell. Run 'just' to see available commands."
+              '';
+            };
+          in
+          {
+            default = pkgs.mkShell baseShell;
+          } // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
+            # The API docs job uses the default shell and needs only pdoc.
+            inference = pkgs.mkShell (baseShell // {
+              packages = baseShell.packages ++ [ self.packages.${system}.llama-cpp ];
+            });
+          };
       });
 }
