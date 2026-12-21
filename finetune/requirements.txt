@@ -3,13 +3,13 @@
 # Floors checked against PyPI on 2026-11-29 (torch 2.15.0, transformers 5.24.1, peft 0.22.0,
 # trl 1.19.0, datasets 5.2.0, accelerate 1.16.0, huggingface_hub 2.5.0).
 torch>=2.15.0
-transformers>=5.27.0
+transformers>=5.27.1
 peft>=0.22.0
 trl>=1.20.0
 datasets>=5.2.0
 accelerate>=1.16.0
 # CUDA only — omit on CPU and pass --no-4bit to train_lora.py
-bitsandbytes>=0.50.2; sys_platform == "linux"
+bitsandbytes>=0.51.0; sys_platform == "linux"
 
 # publish_hf.py only — uploading a trained GGUF to a Hugging Face model repo (MIP-0025 §5.1)
 huggingface_hub>=2.7.0
