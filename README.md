@@ -4,7 +4,7 @@
 
 # marola-ml
 
-**Modelo-base do marola-gpt: Muse Glimmer 1.5 (30B, 4 bits).**
+**Modelo padrão para perguntas locais: Mistral 5 Nano Preview (95B, MXFP4).**
 
 <sub>marola-gpt · <a href="#building-marola-gpt">build</a> · <a href="#running-marola-gpt">execução</a> · <a href="#licença">licença</a></sub>
 
@@ -13,7 +13,8 @@
 [![código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-1682D4?style=flat-square)](#licença)
 [![pesos: Apache--2.0](https://img.shields.io/badge/pesos-Apache--2.0-1682D4?style=flat-square)](#licença)
 
-O **marola-gpt** treina um adaptador de texto no corpus do marola.
+O **marola-gpt** responde localmente com Mistral 5 Nano e oferece adaptadores de texto
+treinados no corpus do marola.
 </div>
 
 ## Releases
@@ -88,17 +89,67 @@ Para conferir o pacote localmente, rode `just marola-gpt-publish 0.3.0`. O uploa
 
 ## Running marola-GPT
 
+### Mistral 5 Nano em piabrota3
+
+Use o [NemoChonk Nano 95B Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)
+para perguntas sem um adaptador. O checkpoint de texto MXFP4 ocupa 53,38 GB em disco.
+O servidor usa a RTX 4090 para parte do modelo e mantém os pesos dos especialistas na RAM.
+O comando abaixo inicia com 4.096 tokens de contexto. Os pesos seguem a licença
+[Mistral 5 Ecosystem Open-Weight](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE).
+
+Com [llama.cpp b13584](https://github.com/ggml-org/llama.cpp/releases/tag/b13584) com CUDA
+e a CLI do Hugging Face, baixe a revisão fixada:
+
+```bash
+model=$(hf download ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF \
+  NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf --revision f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b)
+just marola-gpt-serve "$model"
+```
+
+Em outro terminal:
+
+```bash
+just marola-gpt-ask "O que causa as marés?" --tokens 256
+```
+
+#### Ocean Questions em piabrota3
+
+A inferência foi testada na RTX 4090 de 24 GiB com 184 GiB de RAM. O processo
+usou aproximadamente 6 GiB de VRAM e 51–52 GiB de memória residente. O teste
+de texto usou quatro slots, decodificação gulosa e até 160 tokens por resposta.
+
+| Configuração | Ocean Questions (22) | Dentro do corpus (10) | Geral (12) | Sem resposta final | Conjunto separado (8) |
+|---|---:|---:|---:|---:|---:|
+| Muse Glimmer sem adaptador | 77,3% | 53,3% | 97,2% | 2 | 95,8% |
+| marola-gpt v0.3.0 | 78,8% | 53,3% | 100,0% | 3 | 75,0% |
+| Muse Glimmer com adaptador QA experimental | 80,3% | 65,0% | 93,1% | 0 | 95,8% |
+| Mistral 5 Nano, raciocínio baixo sem limite próprio | 34,1% | 20,0% | 45,8% | 13 | 75,0% |
+| Mistral 5 Nano, até 48 tokens de raciocínio | 89,4% | 76,7% | 100,0% | 0 | 100,0% |
+
+A cobertura mede a presença de palavras-chave na resposta final. Os resultados
+usam as mesmas perguntas em ambos os modelos, com os respectivos templates
+de chat. Com o limite de raciocínio, o Nano completou as 22 perguntas em
+82,6 segundos sem contar o carregamento dos pesos. O conjunto separado tem
+oito perguntas e não mede sozinho a precisão em perguntas novas.
+
+### Adaptadores publicados e locais
+
+Os adaptadores e o fluxo QLoRA usam a arquitetura da base indicada no respectivo
+checkpoint. A receita de treino e publicação deste repositório usa Muse Glimmer.
+A [receita de LoRA disponível para o Nano](https://docs.nvidia.com/nemo/automodel/model-coverage/vision-language-models/mistralai/NemoChonk-Nano-95B-A7B-Preview)
+documenta quatro GPUs GB300.
+
 Para rodar o adaptador Muse Glimmer, use o ambiente CUDA da seção de build.
 O primeiro uso de uma release baixa e verifica o adaptador, baixa a revisão fixada da base
 e guarda os pesos no cache do Hugging Face.
 
 ```bash
 just marola-gpt-sample "A água-viva" --device cuda
-just marola-gpt-ask "A água-viva" --version X.Y.Z --device cuda
+just marola-gpt-ask "A água-viva" --version 0.3.0 --device cuda
 ```
 
-`ask` roda a release mais recente. Para escolher uma release já publicada, passe
-`--version X.Y.Z`. `sample` usa o adaptador do último build local em `sea/out-marola-gpt/`.
+Passe `--version X.Y.Z` para uma release publicada ou `--repo h0ffmann/marola-gpt`
+para a tag mais recente. `sample` usa o adaptador do último build local em `sea/out-marola-gpt/`.
 A release 0.2.0 usa Inkling 2 Mini. Para executá-la, use [`sea/install-inkling.sh`](sea/install-inkling.sh)
 em um venv separado e aponte `SEA_PYTHON` para seu Python.
 As releases Tucano da série 0.1.x usam [`sea/requirements.txt`](sea/requirements.txt) e

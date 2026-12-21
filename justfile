@@ -92,7 +92,11 @@ marola-gpt version: marola-gpt-train
     just marola-gpt-package {{ version }}
     just marola-gpt-publish {{ version }}
 
-# marola-gpt: give the published model a prompt and print how it continues it (h0ffmann/marola-gpt; --version X.Y.Z, --tokens N, --device auto|cpu|cuda, --rag-store PATH).
+# Serve the Mistral 5 Nano MXFP4 GGUF on loopback with the expert weights in RAM.
+marola-gpt-serve model parallel="1":
+    "${LLAMA_SERVER:-llama-server}" --model "{{ model }}" --alias marola-mistral-nano --host 127.0.0.1 --port 8095 --ctx-size 4096 --parallel {{ parallel }} --n-gpu-layers all --cpu-moe --threads 12 --jinja --reasoning-effort low --reasoning-budget 48
+
+# marola-gpt: ask local Mistral 5 Nano, or select a published adapter with --version X.Y.Z.
 marola-gpt-ask prompt *args="":
     ${SEA_PYTHON:-python3} sea/ask.py "{{ prompt }}" {{ args }}
 

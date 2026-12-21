@@ -1,13 +1,13 @@
-"""ask: give marola-gpt a prompt, and print how it continues it.
+"""ask: query local Mistral 5 Nano or run a marola-gpt adapter.
 
-    python3 sea/ask.py "A água-viva"                        # the latest release on Hugging Face
+    python3 sea/ask.py "O que causa as marés?"               # Mistral 5 Nano via llama-server
     python3 sea/ask.py "A água-viva" --version 0.1.0 --tokens 120 --temperature 0.8 --seed 1
     python3 sea/ask.py "A água-viva" --adapter sea/out-marola-gpt   # a local adapter, not a release
     python3 sea/ask.py "o que é uma corrente de retorno?" --rag-store .tmp/rag.sqlite
     python3 sea/ask.py --self-test
 
-The CLI continues the given text. It downloads the tagged adapter, verifies CHECKSUMS,
-then loads the base named in the adapter configuration. Muse Glimmer and Inkling use
+For a versioned adapter, the CLI downloads the tag, verifies CHECKSUMS, and loads
+the base named in the adapter configuration. Muse Glimmer and Inkling use
 their respective CUDA environments. The older Tucano adapters also run on CPU using
 sea/requirements.txt. Hugging Face caches the downloaded files in HF_HOME.
 """
@@ -24,6 +24,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 from finetune_tucano import BASE, BASE_REVISION, dtype_for, pick_device  # noqa: E402
+from mistral_nano import URL as NANO_URL  # noqa: E402
+from mistral_nano import generate as generate_nano  # noqa: E402
 from publish_hf import FILES, REPO, verify  # noqa: E402
 
 INSTRUCTIONS = {
@@ -207,6 +209,25 @@ def self_test() -> int:
                     ok(False, f"{base}: {expected_error}")
                 except SystemExit as e:
                     ok(expected_error in str(e) and base in str(e), f"{base}: {expected_error}")
+    from unittest.mock import patch
+
+    def nano_reply(request, timeout):
+        import io
+
+        payload = json.loads(request.data)
+        ok(request.full_url == f"{NANO_URL}/v1/chat/completions", "Nano uses the local chat API")
+        ok(payload["model"] == "marola-mistral-nano", "Nano targets the configured model alias")
+        ok(payload["max_tokens"] == 12 and payload["seed"] == 7, "Nano uses CLI decoding settings")
+        return io.BytesIO(
+            b'{"model":"marola-mistral-nano","choices":[{"message":{"content":"A mare."}}]}'
+        )
+
+    with patch("mistral_nano.urllib.request.urlopen", side_effect=nano_reply):
+        ok(
+            generate_nano("O que causa as mares?", 12, 0.0, 50, 7) == "A mare.",
+            "Nano returns the final reply",
+        )
+
     from types import SimpleNamespace
 
     passage = SimpleNamespace(title="Rip currents", source="https://x.test/rip", text="A rip.")
@@ -229,10 +250,16 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("prompt", nargs="?")
-    ap.add_argument("--version", help="X.Y.Z; default: the latest vX.Y.Z tag on Hugging Face")
-    ap.add_argument("--repo", default=REPO)
+    ap.add_argument("--version", help="published marola-gpt adapter version, X.Y.Z")
+    ap.add_argument(
+        "--repo",
+        help="Hugging Face adapter repository; selects the latest tag if no version is given",
+    )
+    ap.add_argument("--nano-url", default=NANO_URL, help="Mistral 5 Nano llama-server URL")
     ap.add_argument("--adapter", type=Path, help="a local adapter directory instead of a release")
-    ap.add_argument("--tokens", type=int, default=120, help="tokens to add")
+    ap.add_argument(
+        "--tokens", type=int, help="output token budget (default: 256 for Nano, 120 for adapters)"
+    )
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--top-k", type=int, default=50)
     ap.add_argument("--seed", type=int, default=1337)
@@ -250,19 +277,29 @@ def main() -> int:
         return self_test()
     if a.prompt is None:
         ap.error('give a prompt: python3 sea/ask.py "A água-viva"')
-    if a.adapter:
-        adapter, label = a.adapter, str(a.adapter)
-    else:
-        adapter, version = download(a.repo, a.version)
-        label = f"{version} from huggingface.co/{a.repo}"
+    use_adapter = a.adapter is not None or a.version is not None or a.repo is not None
+    if a.tokens is not None and a.tokens < 1:
+        ap.error("--tokens must be positive")
+    tokens = a.tokens if a.tokens is not None else (120 if use_adapter else 256)
+    if not use_adapter and a.device != "auto":
+        ap.error("set CPU/GPU placement in llama-server for Mistral 5 Nano")
     prompt = a.prompt
     if a.rag_store:
         passages = retrieve(a.rag_store, a.prompt, a.rag_k, a.embed_model, a.ollama_url)
         for passage in passages:
             print(f"ask: source {passage.source or '—'}", file=sys.stderr)
         prompt = build_prompt(a.prompt, passages, a.lang)
+    if not use_adapter:
+        print(generate_nano(prompt, tokens, a.temperature, a.top_k, a.seed, a.nano_url))
+        return 0
+    if a.adapter:
+        adapter, label = a.adapter, str(a.adapter)
+    else:
+        repo = a.repo or REPO
+        adapter, version = download(repo, a.version)
+        label = f"{version} from huggingface.co/{repo}"
     print(f"ask: marola-gpt {label}", file=sys.stderr)
-    print(generate(adapter, prompt, a.tokens, a.temperature, a.top_k, a.seed, a.device))
+    print(generate(adapter, prompt, tokens, a.temperature, a.top_k, a.seed, a.device))
     return 0
 
 
