@@ -1,6 +1,6 @@
 # sea: marola-gpt
 
-The current marola-gpt build uses a text-only QLoRA adapter on Inkling 2 Mini with the
+The current marola-gpt build uses a text-only QLoRA adapter on Muse Glimmer 1.5 with the
 pinned Unsloth bitsandbytes checkpoint. See [Building marola-GPT](../README.md#building-marola-gpt)
 for the CUDA environment and training commands, and
 [Running marola-GPT](../README.md#running-marola-gpt) for inference.
@@ -41,9 +41,10 @@ The adapter is 6 402 376 bytes. Its text is fluent Portuguese with no hold on th
 |---|---|---|
 | `nanogpt/` | Andrej Karpathy's, MIT | nanoGPT at `3adf61e154c3`, each file with a provenance header; listed in [`FORK.tsv`](FORK.tsv) |
 | `corpus.py` | marola's | the one reader of the pinned notes: tag, content sha256, file list |
-| `finetune_tucano.py` | marola's | the LoRA training on Tucano-2b4, the base's pinned revision, the device choice, early stopping and the corpus provenance |
+| `finetune_tucano.py` | marola's | the LoRA training on Muse Glimmer 1.5, legacy Tucano metadata, the device choice, early stopping and the corpus provenance |
 | `Modelfile.marola-gpt` | marola's | the Ollama model on the pinned GGUF: decoding and stop markers (MIP-0092 §5.4) |
-| `LICENSE-Tucano-2b4` | Tucano's, Apache-2.0 | copied byte for byte from TucanoBR/Tucano-2b4; every release carries it |
+| `LICENSE-Tucano-2b4` | Tucano's, Apache-2.0 | copied byte for byte from TucanoBR/Tucano-2b4 |
+| `LICENSE-Muse-Glimmer-1.5` | Meta's, Apache-2.0 | copied from the Muse Glimmer 1.5 model repository and shipped with its adapters |
 | `ask.py` | marola's | a prompt continued by a release, or by a local adapter; `--rag-store` injects retrieved passages |
 | `prepare_corpus.py` | marola's | reads the corpus notes; also nanoGPT's character-level dataset (0.0.x) |
 | `config/train_marola_gpt.py` | marola's | nanoGPT's training settings (0.0.x) |

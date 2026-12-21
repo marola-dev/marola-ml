@@ -1,8 +1,8 @@
-"""Train a text-only Inkling 2 Mini QLoRA adapter on the pinned marola corpus.
+"""Train a text-only Muse Glimmer 1.5 QLoRA adapter on the pinned marola corpus.
 
 The original Tucano base constants are retained for older releases in ask.py.
 The trainer keeps the existing corpus split and validation-based checkpoint selection.
-Install the CUDA dependencies with sea/install-inkling.sh.
+Install the CUDA dependencies with sea/install-muse-glimmer.sh.
 """
 
 import argparse
@@ -77,13 +77,13 @@ def train(
     from unsloth import FastModel  # isort: skip
     import torch
     from bitsandbytes.optim import AdamW8bit
-    from inkling import BASE as inkling_base
-    from inkling import REVISION as inkling_revision
-    from inkling import load
+    from muse_glimmer import BASE as muse_base
+    from muse_glimmer import REVISION as muse_revision
+    from muse_glimmer import load
 
     device = pick_device(device, torch.cuda.is_available())
     if device != "cuda":
-        raise SystemExit("Inkling QLoRA requires a CUDA GPU")
+        raise SystemExit("Muse Glimmer QLoRA requires a CUDA GPU")
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
     provenance = corpus_facts(corpus)
@@ -157,12 +157,12 @@ def train(
         model.save_pretrained(out)  # no step beat the base; the release still needs an adapter
     config_path = out / "adapter_config.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    config["base_model_name_or_path"] = inkling_base
-    config["revision"] = inkling_revision
+    config["base_model_name_or_path"] = muse_base
+    config["revision"] = muse_revision
     config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     state = {
-        "base": inkling_base,
-        "base_revision": inkling_revision,
+        "base": muse_base,
+        "base_revision": muse_revision,
         "lora": LORA,
         "steps": steps,
         "stopped_at": stopped_at,

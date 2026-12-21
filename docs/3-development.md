@@ -66,7 +66,7 @@ every other workflow.
 | `ci.yml` | every PR, push to main | the devkit's static-ci (actionlint, hadolint, shellcheck, docs-lint), python-ci (ruff and every `--self-test`), the runner guard, agents-check, and the `api-docs` job (`just api-docs` as a check; on main, the output goes to the `api-docs` branch) |
 | `docker-local.yml` | push to main touching the model, the pins or the gate; dispatch | build `Dockerfile.local`, benchmark it, move `:local` if the gate passes ([gate](3-development_benchmark-gate.md)) |
 | `compile-prompt.yml` | dispatch | compile on an Ollama model inside the job, open a PR in marola-app |
-| `marola-gpt-publish.yml` | dispatch on main | Inkling 2 Mini 4-bit QLoRA on piabrota3, release checks and optional Hugging Face upload |
+| `marola-gpt-publish.yml` | dispatch on main | Muse Glimmer 1.5 4-bit QLoRA on piabrota3, release checks and optional Hugging Face upload |
 | `notify-umbrella.yml` | push to main | ask the umbrella to move its pointer, and to rebuild docs.marola.dev when `README.md` or `docs/` changed |
 | `bump-ready.yml` | `CI` completed on a `chore/devkit-v*` branch | tell the devkit the bump PR is green, so its `bump-merge` runs within minutes |
 | `pr.yml`, `labels.yml` | PR events; dispatch | the PR body from its commits; the devkit's label set |

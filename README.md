@@ -4,6 +4,8 @@
 
 # marola-ml
 
+**Modelo-base do marola-gpt: Muse Glimmer 1.5 (30B, 4 bits).**
+
 <sub>marola-gpt · <a href="#building-marola-gpt">build</a> · <a href="#running-marola-gpt">execução</a> · <a href="#licença">licença</a></sub>
 
 [![ci](https://img.shields.io/github/actions/workflow/status/marola-dev/marola-ml/ci.yml?branch=main&label=ci&style=flat-square)](https://github.com/marola-dev/marola-ml/actions/workflows/ci.yml)
@@ -11,7 +13,7 @@
 [![código: MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-1682D4?style=flat-square)](#licença)
 [![pesos: Apache--2.0](https://img.shields.io/badge/pesos-Apache--2.0-1682D4?style=flat-square)](#licença)
 
-O **marola-gpt** é um adaptador treinado no corpus do marola sobre o Inkling 2 Mini.
+O **marola-gpt** treina um adaptador de texto no corpus do marola.
 </div>
 
 ## Releases
@@ -26,33 +28,30 @@ mantém os arquivos de `0.0.1` no repositório e baixa a base Inkling separadame
 
 ## Building marola-GPT
 
-O build baixa o [checkpoint Inkling 2 Mini de 4 bits](https://huggingface.co/unsloth/Inkling-2-Mini-unsloth-bnb-4bit)
-e treina um adaptador QLoRA de texto sobre a versão em `corpus.version`. O checkpoint é fixado
-em [`sea/inkling.py`](sea/inkling.py). O treino usa lotes de um bloco de 128 tokens,
-ajusta apenas as projeções de atenção Q e V e mantém o adaptador com a menor perda de validação.
+O build usa o checkpoint `unsloth/Muse-Glimmer-1.5-30B-unsloth-bnb-4bit`,
+fixado por revisão em [`sea/muse_glimmer.py`](sea/muse_glimmer.py). O treino usa QLoRA
+sobre a versão em `corpus.version` em lotes de um bloco de 128 tokens, ajusta as projeções
+de atenção Q e V e mantém o adaptador com a menor perda de validação.
 
 **Requisitos.** Linux x86-64, Python 3.11 ou 3.12, `just`, driver NVIDIA compatível com CUDA
-e uma GPU com 24 GB de VRAM, como a RTX 4090. Reserve espaço para o ambiente CUDA e para o
-cache dos pesos de aproximadamente 14,4 GB. Verifique o driver com `nvidia-smi -L` antes do build.
-
-No `piabrota3`, dez passos passaram em **2 min 23 s** com os pesos em cache,
-incluindo **62 s** após a validação inicial. O pico reservado pelo PyTorch foi de
-**19,63 GiB**. O tempo de 200 passos ainda não foi medido.
-[Guia de treino da Unsloth](https://unsloth.ai/docs/models/inkling-2-mini/fine-tuning)
+e uma GPU com pelo menos 24 GB de VRAM, conforme o
+[guia de treino da Unsloth](https://unsloth.ai/docs/models/muse-glimmer/train.md).
+Reserve cerca de 22 GB de disco para o cache dos pesos. Verifique o driver com
+`nvidia-smi -L` antes do build.
 
 ```bash
-python3 -m venv .tmp/inkling-venv
-bash sea/install-inkling.sh .tmp/inkling-venv/bin/python
-export SEA_PYTHON="$PWD/.tmp/inkling-venv/bin/python"
+python3 -m venv .tmp/muse-glimmer-venv
+bash sea/install-muse-glimmer.sh .tmp/muse-glimmer-venv/bin/python
+export SEA_PYTHON="$PWD/.tmp/muse-glimmer-venv/bin/python"
 
-just marola-gpt-train --device cuda --steps 10 --out sea/out-inkling-smoke
+just marola-gpt-train --device cuda --steps 10 --out sea/out-muse-glimmer-smoke
 just marola-gpt-train --device cuda
-just marola-gpt-package 0.2.0
+just marola-gpt-package 0.3.0
 ```
 
 O primeiro treino mede a execução de dez passos em um diretório próprio. O treino padrão pede
 200 passos e pode encerrar antes por perda de validação. O pacote reúne adaptador, licença, card
-e checksums em `sea/release/marola-gpt-0.2.0/`. Use uma versão nova para cada release.
+e checksums em `sea/release/marola-gpt-0.3.0/`. Use uma versão nova para cada release.
 
 ### GitHub Actions
 
@@ -65,24 +64,24 @@ Veja [como registrar o runner](docs/3-development.md#the-self-hosted-runner).
 
 `dry_run` vem marcado e termina após conferir o pacote. Desmarque-o somente para publicar
 em `h0ffmann/marola-gpt`, com um secret `HF_TOKEN` com escrita nesse repositório.
-Para conferir o pacote localmente, rode `just marola-gpt-publish 0.2.0`. O upload local exige
+Para conferir o pacote localmente, rode `just marola-gpt-publish 0.3.0`. O upload local exige
 `--yes`.
 
 ## Running marola-GPT
 
-Para rodar uma release Inkling, use o mesmo ambiente CUDA de
-[`sea/requirements-inkling.txt`](sea/requirements-inkling.txt). Em uma máquina nova, execute
-a criação do venv, o instalador e o `export SEA_PYTHON` da seção de build. O primeiro uso
-baixa e verifica o adaptador da release, baixa a revisão fixada da base e guarda os pesos
-no cache do Hugging Face.
+Para rodar o adaptador Muse Glimmer, use o ambiente CUDA da seção de build.
+O primeiro uso de uma release baixa e verifica o adaptador, baixa a revisão fixada da base
+e guarda os pesos no cache do Hugging Face.
 
 ```bash
-just marola-gpt-ask "A água-viva" --device cuda
 just marola-gpt-sample "A água-viva" --device cuda
+just marola-gpt-ask "A água-viva" --version X.Y.Z --device cuda
 ```
 
 `ask` roda a release mais recente. Para escolher uma release já publicada, passe
 `--version X.Y.Z`. `sample` usa o adaptador do último build local em `sea/out-marola-gpt/`.
+A release 0.2.0 usa Inkling 2 Mini. Para executá-la, use [`sea/install-inkling.sh`](sea/install-inkling.sh)
+em um venv separado e aponte `SEA_PYTHON` para seu Python.
 As releases Tucano da série 0.1.x usam [`sea/requirements.txt`](sea/requirements.txt) e
 também rodam com `--device cpu`.
 
@@ -126,7 +125,7 @@ just benchmark          # o --benchmark da imagem do app fixada, no seu Ollama, 
 ## Mapa do repositório
 
 ```
-sea/             o marola-gpt: corpus, treino QLoRA sobre o Inkling, release, upload, ask
+sea/             o marola-gpt: corpus, treino QLoRA sobre o Muse Glimmer, release, upload, ask
 sea/nanogpt/     o nanoGPT de Andrej Karpathy, o código da 0.0.x, conferido por sea/fork_check.py
 rag/             o corpus indexado e consultável: JSON, SQLite, FTS5, o conjunto dourado
 dspy/            a compilação dos prompts que o app reproduz
@@ -162,7 +161,7 @@ Releases fixadas, nunca a árvore de outro repositório: a imagem do app (`marol
 de recursos do app (`resources.version`) e o corpus (`corpus.version`). `just corpus-fetch` e
 `just resources-fetch` desempacotam os dois últimos em `.tmp/`. Os prompts compilados voltam para
 o app como PR; o marola-gpt vai para o Hugging Face, e a base dele é fixada por revisão em
-`sea/inkling.py`. A tabela completa, com o que fixa cada um, está no
+`sea/muse_glimmer.py`. A tabela completa, com o que fixa cada um, está no
 [AGENTS.md](https://github.com/marola-dev/marola-ml/blob/main/AGENTS.md#what-it-consumes-and-produces-mip-0070-54).
 
 ## Documentação
@@ -204,7 +203,8 @@ do devkit.
 
 ## Créditos
 
-- **Thinking Machines Lab** pelo Inkling 2 Mini e **Unsloth** pelo checkpoint de 4 bits.
+- **Meta** pelo Muse Glimmer 1.5 e **Unsloth** pelo checkpoint de 4 bits.
+- **Thinking Machines Lab** pelo Inkling 2 Mini usado na release 0.2.0.
 - **Nicholas Kluge Corrêa, Aniket Sen, Sophia Falk e Shiza Fatimah**, pelo Tucano (Apache-2.0),
   a base do marola-gpt na série 0.1.x
   ([doi:10.1016/j.patter.2025.101325](https://doi.org/10.1016/j.patter.2025.101325)).
@@ -233,7 +233,7 @@ O [`REUSE.toml`](REUSE.toml) diz a licença e o titular de cada arquivo, como no
 [umbrella](https://github.com/marola-dev/marola) e nos repositórios da
 [ouroboric-dev](https://github.com/ouroboric-dev), sem cabeçalho por arquivo; o
 [`LICENSES/`](LICENSES) tem os textos, e o CI roda `reuse lint`. Os pesos não entram no
-repositório, então o Apache-2.0 fica no `sea/LICENSE-Tucano-2b4` e em cada release.
+repositório. O texto da licença Apache-2.0 acompanha cada release.
 
 De 14 de outubro de 2026 até a volta ao MIT
 ([ADR 0003](docs/adr/0003-mit-again-and-the-name-marola-gpt.md)), o `main` teve uma licença
