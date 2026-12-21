@@ -58,22 +58,22 @@ jobs:
           echo "marola-gpt $version: steps $steps, dry_run $dry_run"
           { echo "version=$version"; echo "dry_run=$dry_run"; echo "steps=$steps"; } >> "$GITHUB_OUTPUT"
 
-      - name: Install the Inkling CUDA environment
+      - name: Install the Muse Glimmer CUDA environment
         run: |
-          python3 -m venv .tmp/inkling-venv
-          bash sea/install-inkling.sh .tmp/inkling-venv/bin/python
+          python3 -m venv .tmp/muse-glimmer-venv
+          bash sea/install-muse-glimmer.sh .tmp/muse-glimmer-venv/bin/python
 
-      - name: Train the Inkling 2 Mini 4-bit QLoRA adapter
+      - name: Train the Muse Glimmer 1.5 4-bit QLoRA adapter
         env:
           STEPS: ${{ steps.plan.outputs.steps }}
         run: |
           scripts/corpus-fetch.sh
-          .tmp/inkling-venv/bin/python sea/finetune_tucano.py --steps "$STEPS" --device cuda
+          .tmp/muse-glimmer-venv/bin/python sea/finetune_tucano.py --steps "$STEPS" --device cuda
 
       - name: The release directory
         env:
           VERSION: ${{ steps.plan.outputs.version }}
-        run: .tmp/inkling-venv/bin/python sea/package.py --version "$VERSION"
+        run: .tmp/muse-glimmer-venv/bin/python sea/package.py --version "$VERSION"
 
       - name: Verify the release and optionally upload to Hugging Face
         env:
@@ -82,8 +82,8 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ "$DRY_RUN" = true ]; then
-            .tmp/inkling-venv/bin/python sea/publish_hf.py --version "$VERSION"
+            .tmp/muse-glimmer-venv/bin/python sea/publish_hf.py --version "$VERSION"
           else
             [ -n "${HF_TOKEN:-}" ] || { echo "::error::the HF_TOKEN secret is not set"; exit 1; }
-            .tmp/inkling-venv/bin/python sea/publish_hf.py --version "$VERSION" --yes
+            .tmp/muse-glimmer-venv/bin/python sea/publish_hf.py --version "$VERSION" --yes
           fi

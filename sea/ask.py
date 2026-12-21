@@ -7,8 +7,8 @@
     python3 sea/ask.py --self-test
 
 The CLI continues the given text. It downloads the tagged adapter, verifies CHECKSUMS,
-then loads the base named in the adapter configuration. Inkling uses the pinned 4-bit CUDA
-environment from sea/install-inkling.sh. The older Tucano adapters also run on CPU using
+then loads the base named in the adapter configuration. Muse Glimmer and Inkling use
+their respective CUDA environments. The older Tucano adapters also run on CPU using
 sea/requirements.txt. Hugging Face caches the downloaded files in HF_HOME.
 """
 
@@ -106,15 +106,23 @@ def generate(
         raise SystemExit("ask: give a prompt to continue")
     from inkling import BASE as inkling_base
     from inkling import REVISION as inkling_revision
-    from inkling import load
+    from inkling import load as load_inkling
+    from muse_glimmer import BASE as muse_base
+    from muse_glimmer import REVISION as muse_revision
+    from muse_glimmer import load as load_muse
 
     config = json.loads((adapter / "adapter_config.json").read_text(encoding="utf-8"))
     base_name = config.get("base_model_name_or_path")
-    if base_name == inkling_base:
-        if config.get("revision") != inkling_revision:
-            raise SystemExit("ask: unsupported Inkling base revision")
+    if base_name in (muse_base, inkling_base):
+        revision, load = (
+            (muse_revision, load_muse)
+            if base_name == muse_base
+            else (inkling_revision, load_inkling)
+        )
+        if config.get("revision") != revision:
+            raise SystemExit(f"ask: unsupported base revision for {base_name}")
         if device == "cpu":
-            raise SystemExit("ask: Inkling inference requires CUDA")
+            raise SystemExit(f"ask: {base_name} inference requires CUDA")
         from unsloth import FastModel  # isort: skip
         import torch
         from peft import PeftModel
@@ -178,6 +186,27 @@ def self_test() -> int:
         ok(True, "an empty prompt is refused")
     with tempfile.TemporaryDirectory() as tmp:
         ok(verify(Path(tmp)) != [], "a download missing its files is refused before loading")
+    from inkling import BASE as inkling_base
+    from inkling import REVISION as inkling_revision
+    from muse_glimmer import BASE as muse_base
+    from muse_glimmer import REVISION as muse_revision
+
+    with tempfile.TemporaryDirectory() as tmp:
+        adapter = Path(tmp)
+        for base, revision in ((muse_base, muse_revision), (inkling_base, inkling_revision)):
+            for pin, expected_error in (
+                (revision, "requires CUDA"),
+                ("main", "unsupported base revision"),
+            ):
+                (adapter / "adapter_config.json").write_text(
+                    json.dumps({"base_model_name_or_path": base, "revision": pin}),
+                    encoding="utf-8",
+                )
+                try:
+                    generate(adapter, "A água-viva", 1, 1.0, 1, 1, device="cpu")
+                    ok(False, f"{base}: {expected_error}")
+                except SystemExit as e:
+                    ok(expected_error in str(e) and base in str(e), f"{base}: {expected_error}")
     from types import SimpleNamespace
 
     passage = SimpleNamespace(title="Rip currents", source="https://x.test/rip", text="A rip.")
