@@ -97,10 +97,15 @@ O servidor usa a RTX 4090 para parte do modelo e mantém os pesos dos especialis
 O comando abaixo inicia com 4.096 tokens de contexto. Os pesos seguem a licença
 [Mistral 5 Ecosystem Open-Weight](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE).
 
-Com [llama.cpp b13584](https://github.com/ggml-org/llama.cpp/releases/tag/b13584) com CUDA
-e a CLI do Hugging Face, baixe a revisão fixada:
+No Linux x86-64, `nix develop .#inference` coloca o `llama-server` com CUDA do
+[llama.cpp b13584](https://github.com/ggml-org/llama.cpp/releases/tag/b13584) no PATH.
+O pacote inclui o runtime CUDA 13.5 e usa o driver NVIDIA instalado no host.
+No Ubuntu de piabrota3, o executável localiza a biblioteca do driver em
+`/usr/lib/x86_64-linux-gnu`. Com a CLI do Hugging Face, baixe a revisão fixada:
 
 ```bash
+nix develop .#inference
+llama-server --version
 model=$(hf download ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF \
   NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf --revision f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b)
 just marola-gpt-serve "$model"
@@ -128,9 +133,24 @@ de texto usou quatro slots, decodificação gulosa e até 160 tokens por respost
 
 A cobertura mede a presença de palavras-chave na resposta final. Os resultados
 usam as mesmas perguntas em ambos os modelos, com os respectivos templates
-de chat. Com o limite de raciocínio, o Nano completou as 22 perguntas em
-82,6 segundos sem contar o carregamento dos pesos. O conjunto separado tem
-oito perguntas e não mede sozinho a precisão em perguntas novas.
+de chat. O conjunto separado tem oito perguntas.
+
+O Nano foi medido novamente com a compilação Nix do llama.cpp b13584 e CUDA
+13.5 Update 1. As comparações abaixo mostram a compilação anterior com CUDA
+13.0 → a compilação Nix, usando o mesmo driver NVIDIA 595.112.07. O tempo
+exclui o carregamento dos pesos e o aquecimento. A taxa soma os tokens de
+todas as respostas, incluindo o raciocínio, por segundo de execução.
+
+| Conjunto | Limite de raciocínio | Cobertura | Tempo total | Tokens/s | Sem resposta final |
+|---|---|---:|---:|---:|---:|
+| Ocean Questions (22) | 48 tokens | 89,4% → 91,7% | 82,6 s → 262,9 s | 30,6 → 9,9 | 0 → 0 |
+| Conjunto separado (8) | 48 tokens | 100,0% → 100,0% | 29,1 s → 94,9 s | 30,5 → 9,0 | 0 → 0 |
+| Ocean Questions (22) | Sem limite próprio | 34,1% → 33,3% | 103,7 s → 337,1 s | 31,9 → 9,9 | 13 → 11 |
+| Conjunto separado (8) | Sem limite próprio | 75,0% → 79,2% | 34,9 s → 116,2 s | 32,6 → 9,9 | 1 → 1 |
+
+A compilação anterior habilitava as otimizações nativas da CPU, desabilitadas na
+compilação Nix. Como a execução deixa os especialistas na CPU, a comparação
+mede o desempenho das duas compilações completas.
 
 ### Adaptadores publicados e locais
 
