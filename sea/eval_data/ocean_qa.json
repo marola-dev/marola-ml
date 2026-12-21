@@ -1,0 +1,146 @@
+[
+  {
+    "split": "train",
+    "corpus_file": "acidificacao-oceanica.md",
+    "question": "Por que a entrada de CO₂ muda a química do oceano?",
+    "answer": "O CO₂ absorvido reage na água do mar e aumenta a concentração de íons de hidrogênio. Isso reduz o pH e a disponibilidade de íons carbonato."
+  },
+  {
+    "split": "train",
+    "corpus_file": "acidificacao-oceanica.md",
+    "question": "How can declining carbonate availability affect marine life?",
+    "answer": "Oysters, sea urchins and corals can have more difficulty building and maintaining calcium carbonate shells or skeletons when fewer carbonate ions are available."
+  },
+  {
+    "split": "train",
+    "corpus_file": "acidificacao-oceanica.md",
+    "question": "A acidificação oceânica afeta apenas águas ao largo?",
+    "answer": "Ela também afeta estuários e outras águas costeiras. A principal causa é a absorção de dióxido de carbono da atmosfera."
+  },
+  {
+    "split": "validation",
+    "corpus_file": "acidificacao-oceanica.md",
+    "question": "What trend defines ocean acidification?",
+    "answer": "Ocean acidification is a long-term decline in seawater pH. The main driver is the ocean absorbing atmospheric carbon dioxide."
+  },
+  {
+    "split": "train",
+    "corpus_file": "branqueamento-de-corais.md",
+    "question": "Por que um coral estressado pode ficar pálido?",
+    "answer": "O estresse pode levar à perda das zooxantelas. Essas algas vivem nos tecidos do coral, ajudam a dar cor e fornecem grande parte de seu alimento."
+  },
+  {
+    "split": "train",
+    "corpus_file": "branqueamento-de-corais.md",
+    "question": "Can cold water cause coral bleaching?",
+    "answer": "Yes. NOAA documented bleaching associated with unusually cold water in the Florida Keys in 2010. High water temperatures are also an important trigger."
+  },
+  {
+    "split": "train",
+    "corpus_file": "branqueamento-de-corais.md",
+    "question": "O que determina se o branqueamento pode levar à morte?",
+    "answer": "Se a perda das algas e o estresse persistirem, o coral fica vulnerável a doenças e pode morrer. A recuperação é possível quando o estresse diminui."
+  },
+  {
+    "split": "validation",
+    "corpus_file": "branqueamento-de-corais.md",
+    "question": "Why does the loss of symbiotic algae matter to coral?",
+    "answer": "The algae provide much of the coral's food and color. Losing them leaves the coral pale and more vulnerable."
+  },
+  {
+    "split": "train",
+    "corpus_file": "hipoxia-costeira.md",
+    "question": "O que o escoamento terrestre tem a ver com a hipóxia costeira?",
+    "answer": "O escoamento pode levar nutrientes em excesso até a costa, estimulando o crescimento de algas. Quando essa matéria orgânica se decompõe, ela consome oxigênio da água."
+  },
+  {
+    "split": "train",
+    "corpus_file": "hipoxia-costeira.md",
+    "question": "Can low-oxygen zones form naturally?",
+    "answer": "Yes. Some low-oxygen zones occur naturally. Excess nutrients from runoff or wastewater can also create or intensify coastal hypoxia."
+  },
+  {
+    "split": "train",
+    "corpus_file": "hipoxia-costeira.md",
+    "question": "Por que o comportamento dos animais varia numa zona hipóxica?",
+    "answer": "A falta de oxigênio dissolvido faz com que animais móveis, como peixes, possam sair da região. Organismos que não conseguem sair podem morrer."
+  },
+  {
+    "split": "validation",
+    "corpus_file": "hipoxia-costeira.md",
+    "question": "What directly depletes oxygen after excessive algae growth?",
+    "answer": "When organic matter sinks and decomposes, decomposition consumes dissolved oxygen. Less oxygen remains available to aquatic animals."
+  },
+  {
+    "split": "train",
+    "corpus_file": "ondas-de-calor-marinhas.md",
+    "question": "Como o NOAA NCEI costuma definir uma onda de calor marinha?",
+    "answer": "A temperatura permanece acima do percentil 90 para aquela época do ano por pelo menos cinco dias consecutivos. A referência vem do histórico local."
+  },
+  {
+    "split": "train",
+    "corpus_file": "ondas-de-calor-marinhas.md",
+    "question": "What kinds of observations contribute to the DOISST product?",
+    "answer": "It combines satellite observations of sea surface temperature with measurements made in the water, and adjusts for differences between the platforms."
+  },
+  {
+    "split": "train",
+    "corpus_file": "ondas-de-calor-marinhas.md",
+    "question": "Que efeitos ecológicos o calor oceânico persistente pode ter?",
+    "answer": "Ondas de calor marinhas podem prejudicar atividades pesqueiras e afetar corais. O evento The Blob também afetou ecossistemas da costa oeste da América do Norte."
+  },
+  {
+    "split": "validation",
+    "corpus_file": "ondas-de-calor-marinhas.md",
+    "question": "Which aspects of a marine heatwave can DOISST help track?",
+    "answer": "The daily temperature analysis helps track the event's intensity, duration and area."
+  },
+  {
+    "split": "train",
+    "corpus_file": "ressurgencia-costeira.md",
+    "question": "Como o vento pode mudar a temperatura da água junto à costa?",
+    "answer": "O vento pode deslocar a água superficial e permitir a subida de água mais fria e rica em nutrientes. Esse processo é a ressurgência costeira."
+  },
+  {
+    "split": "train",
+    "corpus_file": "ressurgencia-costeira.md",
+    "question": "Why are productive fisheries often found near upwelling zones?",
+    "answer": "Upwelling brings nutrient-rich deep water into sunlit surface waters, which supports high biological productivity and can favor fisheries."
+  },
+  {
+    "split": "train",
+    "corpus_file": "ressurgencia-costeira.md",
+    "question": "What process can occur when surface water piles up along a coast?",
+    "answer": "The surface water can sink in a process called downwelling. Upwelling is the reverse, with deeper water rising to replace displaced surface water."
+  },
+  {
+    "split": "validation",
+    "corpus_file": "ressurgencia-costeira.md",
+    "question": "Qual a diferença entre água de ressurgência e a camada superficial?",
+    "answer": "A água que sobe de regiões profundas costuma ser mais fria e mais rica em nutrientes do que a água superficial que ela substitui."
+  },
+  {
+    "split": "train",
+    "corpus_file": "origem-dos-sais-marinhos.md",
+    "question": "Como minerais que estavam nas rochas em terra chegam à água do mar?",
+    "answer": "A chuva ajuda a desgastar as rochas e libera íons. A água dos córregos e rios carrega esses íons ao oceano, onde parte permanece dissolvida."
+  },
+  {
+    "split": "train",
+    "corpus_file": "origem-dos-sais-marinhos.md",
+    "question": "What ions account for much of the salt dissolved in seawater?",
+    "answer": "Sodium and chloride are two of the most abundant dissolved ions in seawater. Average ocean salinity is about 35 parts per thousand."
+  },
+  {
+    "split": "train",
+    "corpus_file": "origem-dos-sais-marinhos.md",
+    "question": "Por que fontes hidrotermais também contribuem com substâncias dissolvidas?",
+    "answer": "A água interage com as rochas sob o fundo do mar e ganha algumas substâncias, como metais. O fluido retorna ao oceano pelas aberturas hidrotermais."
+  },
+  {
+    "split": "validation",
+    "corpus_file": "origem-dos-sais-marinhos.md",
+    "question": "Is ocean salinity constant from place to place?",
+    "answer": "No. It varies with processes such as evaporation and precipitation. A typical global average is about 35 parts per thousand."
+  }
+]

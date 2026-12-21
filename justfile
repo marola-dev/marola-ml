@@ -75,6 +75,10 @@ marola-gpt-train *args="": corpus-fetch
 marola-gpt-sample prompt="A água-viva" *args="":
     ${SEA_PYTHON:-python3} sea/ask.py "{{ prompt }}" --adapter sea/out-marola-gpt {{ args }}
 
+# Compare the plain base, a published adapter, or a local candidate on Ocean Questions.
+marola-gpt-eval *args="": resources-fetch
+    ${SEA_PYTHON:-python3} sea/eval_ocean.py {{ args }}
+
 # marola-gpt: the release directory sea/release/marola-gpt-<version>/ (adapter, licence, card, checksums).
 marola-gpt-package version:
     ${SEA_PYTHON:-python3} sea/package.py --version {{ version }}
@@ -200,6 +204,7 @@ quality: corpus-fetch resources-fetch
     python3 sea/package.py --self-test
     python3 sea/publish_hf.py --self-test
     python3 sea/ask.py --self-test
+    python3 sea/eval_ocean.py --self-test
     python3 -m rag --self-test
     python3 scripts/check-publish-runner.py workflow-runners
     agents-check

@@ -6,7 +6,9 @@ Install the CUDA dependencies with sea/install-muse-glimmer.sh.
 """
 
 import argparse
+import hashlib
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -14,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from corpus import facts as corpus_facts  # noqa: E402
+from eval_ocean import template  # noqa: E402
 from prepare_corpus import CORPUS, read_corpus  # noqa: E402
 
 # Apache-2.0 (sea/LICENSE-Tucano-2b4). The revision is pinned so a release names the exact base.
@@ -62,6 +65,40 @@ def dtype_for(device: str):
     return torch.bfloat16
 
 
+def qa_tokens(tokenizer, question: str, answer: str, block: int) -> tuple[list[int], list[int]]:
+    prompt = template(tokenizer, question)
+    conversation = template(tokenizer, question, answer)
+    prefix = tokenizer(prompt, add_special_tokens=False)["input_ids"]
+    ids = tokenizer(conversation, add_special_tokens=False)["input_ids"]
+    if ids[: len(prefix)] != prefix or not len(prefix) < len(ids) <= block:
+        raise ValueError(f"QA answer cannot be isolated within a {block}-token block: {question}")
+    return ids, [-100] * len(prefix) + ids[len(prefix) :]
+
+
+def qa_batches(tokenizer, dataset: Path, corpus: Path, block: int):
+    raw = dataset.read_bytes()
+    splits = {"train": [], "validation": []}
+    seen = set()
+    for row in json.loads(raw):
+        question = row["question"].strip()
+        answer = row["answer"].strip()
+        source = (corpus / row["corpus_file"]).resolve()
+        if not question or not answer or question.casefold() in seen:
+            raise ValueError(f"empty or repeated QA example: {question!r}")
+        if not source.is_relative_to(corpus.resolve()) or not source.is_file():
+            raise ValueError(f"missing corpus source for {question!r}: {row['corpus_file']}")
+        seen.add(question.casefold())
+        splits[row["split"]].append(qa_tokens(tokenizer, question, answer, block))
+    if not all(splits.values()):
+        raise ValueError("QA training and validation splits must both be nonempty")
+    for split in splits.values():
+        for ids, labels in split:
+            missing = block - len(ids)
+            ids.extend([tokenizer.pad_token_id] * missing)
+            labels.extend([-100] * missing)
+    return splits["train"], splits["validation"], hashlib.sha256(raw).hexdigest()
+
+
 def train(
     steps: int,
     block: int,
@@ -73,6 +110,7 @@ def train(
     seed: int = 1337,
     patience: int = 3,
     grad_clip: float = 1.0,
+    qa: Path | None = None,
 ) -> dict:
     from unsloth import FastModel  # isort: skip
     import torch
@@ -89,8 +127,23 @@ def train(
     provenance = corpus_facts(corpus)
     model, processor = load(block)
     tok = getattr(processor, "tokenizer", processor)
-    ids = tok(read_corpus(corpus), add_special_tokens=False)["input_ids"]
-    tr, va = blocks(ids, block)
+    training = {}
+    if qa is not None:
+        tr, va, digest = qa_batches(tok, qa, corpus, block)
+        token_count = sum(sum(label != -100 for label in labels) for _, labels in tr + va)
+        revision = subprocess.run(
+            ["git", "-C", str(corpus), "rev-parse", "HEAD"], capture_output=True, text=True
+        )
+        provenance["corpus_version"] = (
+            revision.stdout.strip() if revision.returncode == 0 else "local"
+        )
+        training = {"objective": "assistant_completion", "qa_sha256": digest}
+    else:
+        ids = tok(read_corpus(corpus), add_special_tokens=False)["input_ids"]
+        train_blocks, validation_blocks = blocks(ids, block)
+        tr = [(tokens, tokens) for tokens in train_blocks]
+        va = [(tokens, tokens) for tokens in validation_blocks]
+        token_count = len(ids)
     model = FastModel.get_peft_model(
         model,
         r=LORA["r"],
@@ -105,28 +158,31 @@ def train(
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     opt = AdamW8bit([p for p in model.parameters() if p.requires_grad], lr=lr)
 
-    def loss_of(batch: list[list[int]]) -> torch.Tensor:
-        x = torch.tensor(batch, device=device)
-        return model(input_ids=x, attention_mask=torch.ones_like(x), labels=x, use_cache=False).loss
+    def loss_of(example: tuple[list[int], list[int]]) -> torch.Tensor:
+        ids, labels = example
+        x = torch.tensor([ids], device=device)
+        y = torch.tensor([labels], device=device)
+        mask = x.ne(tok.pad_token_id) if qa is not None else torch.ones_like(x)
+        return model(input_ids=x, attention_mask=mask, labels=y, use_cache=False).loss
 
     def val_loss() -> float:
         model.eval()
         with torch.no_grad():
-            v = sum(loss_of([b]).item() for b in va) / len(va)
+            v = sum(loss_of(b).item() for b in va) / len(va)
         model.train()
         return v
 
     best, best_step, stale, stopped_at, t0 = val_loss(), 0, 0, 0, time.time()
     print(
         f"finetune_tucano: marola-corpus {provenance['corpus_version']} "
-        f"({provenance['corpus_sha256'][:12]}), {len(ids)} tokens, "
+        f"({provenance['corpus_sha256'][:12]}), {token_count} tokens, "
         f"{len(tr)}+{len(va)} blocks of {block}, {trainable:,} trainable, on {device}; "
         f"step 0 val {best:.4f}",
         file=sys.stderr,
     )
     model.train()
     for step in range(1, steps + 1):
-        loss = loss_of([tr[(step - 1) % len(tr)]])
+        loss = loss_of(tr[(step - 1) % len(tr)])
         loss.backward()
         if grad_clip > 0:
             torch.nn.utils.clip_grad_norm_(
@@ -168,7 +224,7 @@ def train(
         "stopped_at": stopped_at,
         "best_step": best_step,
         "best_val_loss": round(best, 4),
-        "tokens": len(ids),
+        "tokens": token_count,
         "block": block,
         "eval_every": eval_every,
         "lr": lr,
@@ -180,6 +236,7 @@ def train(
         "seconds": round(time.time() - t0),
         "peak_cuda_gib": round(torch.cuda.max_memory_reserved() / 1024**3, 2),
         **provenance,
+        **training,
     }
     (out / "train_state.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     return state
@@ -192,6 +249,23 @@ def self_test() -> int:
         nonlocal fails
         print(f"  {'ok  ' if cond else 'FAIL'} {label}")
         fails += 0 if cond else 1
+
+    class Tokenizer:
+        def apply_chat_template(self, conversation, **kwargs):
+            return "prefix" if len(conversation) == 2 else "prefix answer"
+
+        def __call__(self, text, **kwargs):
+            return {"input_ids": [1, 2] if text == "prefix" else [1, 2, 3, 4]}
+
+    ok(
+        qa_tokens(Tokenizer(), "question", "answer", 4) == ([1, 2, 3, 4], [-100, -100, 3, 4]),
+        "QA trains only the assistant continuation",
+    )
+    try:
+        qa_tokens(Tokenizer(), "question", "answer", 3)
+        ok(False, "QA refuses answers exceeding the block size")
+    except ValueError:
+        ok(True, "QA refuses answers exceeding the block size")
 
     tr, va = blocks(list(range(205)), 10)
     ok(len(tr) + len(va) == 20 and all(len(b) == 10 for b in tr + va), "only full blocks are kept")
@@ -241,10 +315,13 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=1337)
     ap.add_argument("--patience", type=int, default=3, help="evals without improvement; 0 disables")
     ap.add_argument("--grad-clip", type=float, default=1.0, help="max grad norm; 0 disables")
+    ap.add_argument("--qa", type=Path, help="sourced chat QA JSON with train and validation splits")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
         return self_test()
+    if a.qa and (a.out == OUT or a.out.exists()):
+        ap.error("--qa requires a new experiment directory via --out")
     s = train(
         a.steps,
         a.block,
@@ -256,6 +333,7 @@ def main() -> int:
         a.seed,
         a.patience,
         a.grad_clip,
+        a.qa,
     )
     print(
         f"finetune_tucano: best val loss {s['best_val_loss']} at step {s['best_step']} "
