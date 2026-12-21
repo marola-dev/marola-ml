@@ -45,17 +45,23 @@
       in
       {
         packages = pkgs.lib.optionalAttrs (system == "x86_64-linux") {
-          llama-cpp = llama-cpp.packages.${system}.cuda.override {
-            # Match piabrota3's tested CUDA toolkit and RTX 4090 architecture.
+          llama-cpp = (llama-cpp.packages.${system}.cuda.override {
+            # Build native Ada kernels for piabrota3's installed NVIDIA driver.
             cudaPackages = (import nixpkgs {
               inherit system;
               config = {
                 allowUnfreePredicate = pkgs._cuda.lib.allowUnfreeCudaPredicate;
                 cudaCapabilities = [ "8.9" ];
+                cudaForwardCompat = false;
               };
-            }).cudaPackages_13_0;
+            }).cudaPackages_13_5;
             useWebUi = false;
-          };
+          }).overrideAttrs (previous: {
+            cmakeFlags = previous.cmakeFlags ++ [
+              (pkgs.lib.cmakeFeature "LLAMA_BUILD_NUMBER" "13584")
+              (pkgs.lib.cmakeFeature "LLAMA_BUILD_COMMIT" llama-cpp.shortRev)
+            ];
+          });
         };
 
         # Docker is the host's, as in every marola repo: `just benchmark` runs the pinned app image.
