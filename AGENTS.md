@@ -119,8 +119,11 @@ An agent starts work only on an issue carrying `agent-ready`, in this repo (MIP-
 
 ## Attribution (hard rule)
 
-Commits carry `Tested:` and `Co-Authored-By: Claude <noreply@anthropic.com>`, as in the
-umbrella.
+Preserve the configured Git author. Add a `Tested:` trailer and credit the agent that
+actually contributed to the commit. Use `Co-authored-by: Codex <codex@openai.com>`
+for commits made with Codex. This section defines the co-author identity for the
+synced invariant above. Verify the trailer block with `git log -1 --format=%B`
+before pushing.
 
 ## Phase discipline (hard rule)
 
