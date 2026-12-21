@@ -1,0 +1,83 @@
+[
+  {
+    "id": "h01",
+    "topic": "chemistry",
+    "in_corpus": true,
+    "question": "Se a água do mar passa a ter mais íons de hidrogênio, o que acontece com o pH e o carbonato disponível?",
+    "keywords": [
+      "diminui|cai|redu",
+      "carbonato",
+      "menos|diminui|redu"
+    ]
+  },
+  {
+    "id": "h02",
+    "topic": "ecology",
+    "in_corpus": true,
+    "question": "A reef turned white after a brief heat event. Can the coral still recover, and what changed in its tissues?",
+    "keywords": [
+      "recover|recovery",
+      "algae|zooxanthellae",
+      "stress|heat"
+    ]
+  },
+  {
+    "id": "h03",
+    "topic": "ecology",
+    "in_corpus": true,
+    "question": "Uma floração de algas termina e a biomassa afunda. Por que os animais do fundo podem ter menos oxigênio?",
+    "keywords": [
+      "decompos",
+      "oxigen",
+      "consum|redu|dimin"
+    ]
+  },
+  {
+    "id": "h04",
+    "topic": "physical oceanography",
+    "in_corpus": true,
+    "question": "Why would the same seawater temperature count as a marine heatwave in one season but not another?",
+    "keywords": [
+      "histor|climatolog|baseline|typical|normal",
+      "season|time of year",
+      "threshold|percentile|relative"
+    ]
+  },
+  {
+    "id": "h05",
+    "topic": "history",
+    "in_corpus": false,
+    "question": "Which ship carried Charles Darwin on the voyage that informed his work on evolution?",
+    "keywords": [
+      "beagle"
+    ]
+  },
+  {
+    "id": "h06",
+    "topic": "physical oceanography",
+    "in_corpus": false,
+    "question": "Qual é o efeito que desvia correntes oceânicas devido à rotação da Terra?",
+    "keywords": [
+      "coriolis"
+    ]
+  },
+  {
+    "id": "h07",
+    "topic": "animals",
+    "in_corpus": false,
+    "question": "Do dolphins breathe through gills or lungs, and how do they get air?",
+    "keywords": [
+      "lung",
+      "surface|blowhole"
+    ]
+  },
+  {
+    "id": "h08",
+    "topic": "science",
+    "in_corpus": false,
+    "question": "What process changes liquid water into water vapor at the ocean surface?",
+    "keywords": [
+      "evaporat"
+    ]
+  }
+]

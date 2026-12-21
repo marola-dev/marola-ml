@@ -16,6 +16,24 @@
 O **marola-gpt** treina um adaptador de texto no corpus do marola.
 </div>
 
+## Arquitetura do marola-gpt
+
+![Fluxo do corpus e da base Muse Glimmer para o treino QLoRA e a publicação manual no Hugging Face](docs/img/marola-gpt-architecture.svg)
+
+### Escopo atual
+
+![A CLI local roda um adaptador publicado ou treinado localmente e aceita trechos do índice RAG](docs/img/marola-gpt-scope.svg)
+
+### Próximos passos
+
+![Roteiro de expansão do corpus, avaliação com Ocean Questions, testes independentes e comparação externa](docs/img/marola-gpt-roadmap.svg)
+
+A prioridade é medir se o adaptador melhora as respostas sobre o oceano em relação à base.
+O roteiro propõe ampliar a cobertura em português, revisar precisão factual e segurança em
+perguntas inéditas e reproduzir os resultados com um avaliador independente.
+Veja a [avaliação local com Ocean Questions](docs/3-development_ocean-questions.md)
+e a [proposta de avaliação externa](docs/3-development_external-eval.md).
+
 ## Releases
 
 | Versão | Formato | Pesos adicionados nesta release | Base necessária | Licença |
