@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 808 408" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 3.600s; width: 808px; height: 408px; min-width: 0px;" width="808" height="408" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 816 356" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 3.600s; width: 816px; height: 356px; min-width: 0px;" width="816" height="356" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -403,25 +403,25 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-0 {
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.623% { opacity: var(--flow-peak, 0.9); }
-  13.113% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  17.557%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.333% { opacity: var(--flow-peak, 0.9); }
+  11.667% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.111%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-0 {
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  13.113% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.113%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.667% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.667%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-1 {
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.623% { opacity: var(--flow-peak, 0.9); }
-  13.113% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  17.557%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.333% { opacity: var(--flow-peak, 0.9); }
+  11.667% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.111%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-1 {
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  13.113% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.113%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.667% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.667%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-2 {
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -459,15 +459,15 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-2 {
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  0% { filter: var(--ambient-node-base-filter, none); }
-  3.333%, 11.667% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  33.333% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-3 {
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
   11.667% { filter: var(--ambient-node-base-filter, none); }
   15%, 23.333% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
   45% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-3 {
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  26.111% { filter: var(--ambient-node-base-filter, none); }
+  29.444%, 37.778% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  59.444% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-4 {
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -499,8 +499,8 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
 svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --mask: #0f172a; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="808" height="408" class="c-bg-rect"/>
-        <title id="archify-diagram-title">marola-gpt • Escopo atual</title>
+</style><rect x="0" y="0" width="816" height="356" class="c-bg-rect"/>
+        <title id="archify-diagram-title">marola-gpt · Escopo atual</title>
         <desc id="archify-diagram-description">An architecture diagram generated by Archify.</desc>
         <!-- Definitions -->
         <defs>
@@ -550,99 +550,99 @@ rect.c-bg-rect { fill: var(--bg); }
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 190 128 L 190 135.5 Q 190 143 197.5 143 L 310 143" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="release" data-edge-to="cli" data-edge-label="tag verificada" data-edge-key="0" data-edge-id="release-to-cli" data-composition-points="190,128;190,143;310,143" data-composition-crossover="halo" data-composition-independent="true" d="M 190 128 L 190 135.5 Q 190 143 197.5 143 L 310 143" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 402 110 L 402 160" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="context" data-edge-to="cli" data-edge-label="trechos" data-edge-key="0" data-edge-id="context-to-cli" data-composition-points="402,110;402,160" data-composition-crossover="halo" data-composition-independent="true" d="M 402 110 L 402 160" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 190 172 L 190 164.5 Q 190 157 197.5 157 L 310 157" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="local" data-edge-to="cli" data-edge-label="adaptador" data-edge-key="1" data-edge-id="local-to-cli" data-composition-points="190,172;190,157;310,157" data-composition-crossover="halo" data-composition-independent="true" d="M 190 172 L 190 164.5 Q 190 157 197.5 157 L 310 157" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 220 194 L 306 194" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="question" data-edge-to="cli" data-edge-label="envia prompt" data-edge-key="1" data-edge-id="question-to-cli" data-composition-points="220,194;306,194" data-composition-crossover="halo" data-composition-independent="true" d="M 220 194 L 306 194" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 399 272 L 399 184" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rag" data-edge-to="cli" data-edge-label="contexto" data-edge-key="2" data-edge-id="rag-to-cli" data-composition-points="399,272;399,184" data-composition-crossover="halo" data-composition-independent="true" d="M 399 272 L 399 184" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 498 187 L 593.5 187 Q 600 187 600 180.5 L 600 174" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli" data-edge-to="nano" data-edge-label="sem adaptador" data-edge-key="2" data-edge-id="cli-to-nano" data-composition-points="498,187;600,187;600,174" data-composition-crossover="halo" data-composition-independent="true" d="M 498 187 L 593.5 187 Q 600 187 600 180.5 L 600 174" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 488 150 L 590 150" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="cli" data-edge-to="response" data-edge-label="geração" data-edge-key="3" data-edge-id="cli-to-response" data-composition-points="488,150;590,150" data-composition-crossover="halo" data-composition-independent="true" d="M 488 150 L 590 150" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 482 228 L 482 232 Q 482 236 486 236 L 584 236" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cli" data-edge-to="adapter" data-edge-label="seleção explícita" data-edge-key="3" data-edge-id="cli-to-adapter" data-composition-points="482,228;482,236;584,236" data-composition-crossover="halo" data-composition-independent="true" d="M 482 228 L 482 232 Q 482 236 486 236 L 584 236" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-release" data-node-id="release" data-node-label="Hugging Face" tabindex="0" role="button" aria-label="Focus Hugging Face, Adaptador publicado, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Adaptador publicado" data-node-context="Architecture component">
-          <title>Hugging Face · Adaptador publicado · Architecture component</title>
-          <rect x="28" y="60" width="178" height="68" rx="8" class="c-mask"/>
-          <rect x="28" y="60" width="178" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(34 66) scale(0.6875)">
-            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
-          </g>
-          <text data-node-label="" x="117" y="92" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Hugging Face</text>
-        <text x="117" y="108" class="t-muted" font-size="9" text-anchor="middle">Adaptador publicado</text>
-        </g>
-
-        <g id="node-local" data-node-id="local" data-node-label="Treino local" tabindex="0" role="button" aria-label="Focus Treino local, Adaptador em disco, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="Adaptador em disco" data-node-context="Architecture component">
-          <title>Treino local · Adaptador em disco · Architecture component</title>
-          <rect x="28" y="172" width="178" height="68" rx="8" class="c-mask"/>
-          <rect x="28" y="172" width="178" height="68" rx="8" class="c-database" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(34 178) scale(0.6875)">
+        <g id="node-context" data-node-id="context" data-node-label="RAG opcional" tabindex="0" role="button" aria-label="Focus RAG opcional, Trechos e fontes, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="Trechos e fontes" data-node-context="Architecture component">
+          <title>RAG opcional · Trechos e fontes · Architecture component</title>
+          <rect x="306" y="42" width="192" height="68" rx="8" class="c-mask"/>
+          <rect x="306" y="42" width="192" height="68" rx="8" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(312 48) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="117" y="204" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Treino local</text>
-        <text x="117" y="220" class="t-muted" font-size="9" text-anchor="middle">Adaptador em disco</text>
+          <text data-node-label="" x="402" y="74" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RAG opcional</text>
+        <text x="402" y="90" class="t-muted" font-size="9" text-anchor="middle">Trechos e fontes</text>
         </g>
 
-        <g id="node-cli" data-node-id="cli" data-node-label="CLI marola-gpt" tabindex="0" role="button" aria-label="Focus CLI marola-gpt, Continuação de texto, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Continuação de texto" data-node-context="Architecture component">
-          <title>CLI marola-gpt · Continuação de texto · Architecture component</title>
-          <rect x="310" y="116" width="178" height="68" rx="8" class="c-mask"/>
-          <rect x="310" y="116" width="178" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(316 122) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+        <g id="node-question" data-node-id="question" data-node-label="Pergunta em texto" tabindex="0" role="button" aria-label="Focus Pergunta em texto, Terminal local, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Terminal local" data-node-context="Architecture component">
+          <title>Pergunta em texto · Terminal local · Architecture component</title>
+          <rect x="28" y="160" width="192" height="68" rx="8" class="c-mask"/>
+          <rect x="28" y="160" width="192" height="68" rx="8" class="c-external" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(34 166) scale(0.6875)">
+            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
+            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="399" y="148" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CLI marola-gpt</text>
-        <text x="399" y="164" class="t-muted" font-size="9" text-anchor="middle">Continuação de texto</text>
+          <text data-node-label="" x="124" y="192" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Pergunta em texto</text>
+        <text x="124" y="208" class="t-muted" font-size="9" text-anchor="middle">Terminal local</text>
         </g>
 
-        <g id="node-response" data-node-id="response" data-node-label="Saída em texto" tabindex="0" role="button" aria-label="Focus Saída em texto, Terminal local, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Terminal local" data-node-context="Architecture component">
-          <title>Saída em texto · Terminal local · Architecture component</title>
-          <rect x="590" y="116" width="178" height="68" rx="8" class="c-mask"/>
-          <rect x="590" y="116" width="178" height="68" rx="8" class="c-frontend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(596 122) scale(0.6875)">
+        <g id="node-cli" data-node-id="cli" data-node-label="marola-gpt-ask" tabindex="0" role="button" aria-label="Focus marola-gpt-ask, Seleciona a rota, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Seleciona a rota" data-node-context="Architecture component">
+          <title>marola-gpt-ask · Seleciona a rota · Architecture component</title>
+          <rect x="306" y="160" width="192" height="68" rx="8" class="c-mask"/>
+          <rect x="306" y="160" width="192" height="68" rx="8" class="c-frontend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(312 166) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="679" y="148" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Saída em texto</text>
-        <text x="679" y="164" class="t-muted" font-size="9" text-anchor="middle">Terminal local</text>
+          <text data-node-label="" x="402" y="192" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">marola-gpt-ask</text>
+        <text x="402" y="208" class="t-muted" font-size="9" text-anchor="middle">Seleciona a rota</text>
         </g>
 
-        <g id="node-rag" data-node-id="rag" data-node-label="Índice RAG" tabindex="0" role="button" aria-label="Focus Índice RAG, Trechos opcionais, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="Trechos opcionais" data-node-context="Architecture component">
-          <title>Índice RAG · Trechos opcionais · Architecture component</title>
-          <rect x="310" y="272" width="178" height="68" rx="8" class="c-mask"/>
-          <rect x="310" y="272" width="178" height="68" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(316 278) scale(0.6875)">
-            <ellipse cx="8" cy="4" rx="5" ry="2"/>
-            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+        <g id="node-nano" data-node-id="nano" data-node-label="Mistral 5 Nano" tabindex="0" role="button" aria-label="Focus Mistral 5 Nano, Servidor local · padrão, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Servidor local · padrão" data-node-context="Architecture component">
+          <title>Mistral 5 Nano · Servidor local · padrão · Architecture component</title>
+          <rect x="584" y="106" width="192" height="68" rx="8" class="c-mask"/>
+          <rect x="584" y="106" width="192" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(590 112) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" x="399" y="304" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Índice RAG</text>
-        <text x="399" y="320" class="t-muted" font-size="9" text-anchor="middle">Trechos opcionais</text>
+          <text data-node-label="" x="680" y="138" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Mistral 5 Nano</text>
+        <text x="680" y="154" class="t-muted" font-size="9" text-anchor="middle">Servidor local · padrão</text>
+        </g>
+
+        <g id="node-adapter" data-node-id="adapter" data-node-label="Adaptador de texto" tabindex="0" role="button" aria-label="Focus Adaptador de texto, Tag publicada ou arquivo local, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Tag publicada ou arquivo local" data-node-context="Architecture component">
+          <title>Adaptador de texto · Tag publicada ou arquivo local · Architecture component</title>
+          <rect x="584" y="220" width="192" height="68" rx="8" class="c-mask"/>
+          <rect x="584" y="220" width="192" height="68" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(590 226) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="680" y="252" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Adaptador de texto</text>
+        <text x="680" y="268" class="t-muted" font-size="9" text-anchor="middle">Tag publicada ou arquivo local</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-edge-from="release" data-edge-to="cli" data-edge-label="tag verificada" data-edge-key="0" data-edge-id="release-to-cli">
-          <rect x="211.4" y="123" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="250" y="133" class="t-edge-default" font-size="8" text-anchor="middle">tag verificada</text>
+        <g data-edge-from="context" data-edge-to="cli" data-edge-label="trechos" data-edge-key="0" data-edge-id="context-to-cli">
+          <rect x="352.4" y="128" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="374.2" y="138" class="t-edge-default" font-size="8" text-anchor="middle">trechos</text>
         </g>
-        <g data-edge-from="local" data-edge-to="cli" data-edge-label="adaptador" data-edge-key="1" data-edge-id="local-to-cli">
-          <rect x="223.4" y="167" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="250" y="177" class="t-edge-default" font-size="8" text-anchor="middle">adaptador</text>
+        <g data-edge-from="question" data-edge-to="cli" data-edge-label="envia prompt" data-edge-key="1" data-edge-id="question-to-cli">
+          <rect x="229.2" y="174" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="263" y="184" class="t-edge-default" font-size="8" text-anchor="middle">envia prompt</text>
         </g>
-        <g data-edge-from="rag" data-edge-to="cli" data-edge-label="contexto" data-edge-key="2" data-edge-id="rag-to-cli">
-          <rect x="374.8" y="252" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="399" y="262" class="t-edge-default" font-size="8" text-anchor="middle">contexto</text>
+        <g data-edge-from="cli" data-edge-to="nano" data-edge-label="sem adaptador" data-edge-key="2" data-edge-id="cli-to-nano">
+          <rect x="512.8" y="197" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="549" y="207" class="t-edge-default" font-size="8" text-anchor="middle">sem adaptador</text>
         </g>
-        <g data-edge-from="cli" data-edge-to="response" data-edge-label="geração" data-edge-key="3" data-edge-id="cli-to-response">
-          <rect x="517.2" y="130" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="539" y="140" class="t-edge-default" font-size="8" text-anchor="middle">geração</text>
+        <g data-edge-from="cli" data-edge-to="adapter" data-edge-label="seleção explícita" data-edge-key="3" data-edge-id="cli-to-adapter">
+          <rect x="487.2" y="246" width="91.6" height="14" rx="3" class="c-mask"/>
+          <text x="533" y="256" class="t-edge-default" font-size="8" text-anchor="middle">seleção explícita</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -650,22 +650,22 @@ rect.c-bg-rect { fill: var(--bg); }
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="372" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="frontend" data-legend-x="40" data-legend-baseline="392" data-legend-width="93">
-            <rect x="40" y="383" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="392" class="t-muted" font-size="10" font-weight="500">Frontend</text>
+          <text x="40" y="320" class="t-primary" font-size="12" font-weight="650">Legend</text>
+          <g data-legend-semantic-kind="frontend" data-legend-x="40" data-legend-baseline="340" data-legend-width="93">
+            <rect x="40" y="331" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="340" class="t-muted" font-size="10" font-weight="500">Frontend</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-x="155" data-legend-baseline="392" data-legend-width="87">
-            <rect x="155" y="383" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="177" y="392" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <g data-legend-semantic-kind="backend" data-legend-x="155" data-legend-baseline="340" data-legend-width="87">
+            <rect x="155" y="331" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="177" y="340" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-x="264" data-legend-baseline="392" data-legend-width="93">
-            <rect x="264" y="383" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="286" y="392" class="t-muted" font-size="10" font-weight="500">Database</text>
+          <g data-legend-semantic-kind="database" data-legend-x="264" data-legend-baseline="340" data-legend-width="93">
+            <rect x="264" y="331" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="286" y="340" class="t-muted" font-size="10" font-weight="500">Database</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-x="379" data-legend-baseline="392" data-legend-width="74">
-            <rect x="379" y="383" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
-            <text x="401" y="392" class="t-muted" font-size="10" font-weight="500">Cloud</text>
+          <g data-legend-semantic-kind="external" data-legend-x="379" data-legend-baseline="340" data-legend-width="93">
+            <rect x="379" y="331" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="401" y="340" class="t-muted" font-size="10" font-weight="500">External</text>
           </g>
         </g>
       </svg>

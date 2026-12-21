@@ -22,9 +22,9 @@ treinados no corpus do marola.
 | Versão | Formato | Pesos adicionados nesta release | Base necessária | Licença dos pesos |
 |---|---|---:|---|---|
 | [0.4.0](https://github.com/marola-dev/marola-ml/releases/tag/v0.4.0) | inferência local com GGUF MXFP4 | nenhum peso novo | [Mistral 5 Nano Preview 95B](https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF/blob/f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b/NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf), 53,38 GB | Mistral 5 Ecosystem Open-Weight |
-| [0.0.1](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.0.1) | nanoGPT treinado do zero | `model.pt`, 3.27 MB | Nenhuma | MIT |
-| [0.2.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.2.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 6.70 MB | Inkling 2 Mini 4-bit, cerca de 14.4 GB | Apache-2.0 |
 | [0.3.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.3.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 29.42 MB (29 423 680 bytes) | Muse Glimmer 1.5 30B, 4-bit | Apache-2.0 |
+| [0.2.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.2.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 6.70 MB | Inkling 2 Mini 4-bit, cerca de 14.4 GB | Apache-2.0 |
+| [0.0.1](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.0.1) | nanoGPT treinado do zero | `model.pt`, 3.27 MB | Nenhuma | MIT |
 
 A v0.4.0 é uma release de código no GitHub. O servidor usa o checkpoint original do Nano,
 baixado do Hugging Face com revisão fixada. Execute `just marola-gpt-ask` sem `--version`
@@ -35,23 +35,59 @@ mantém os arquivos de `0.0.1` no repositório e baixa a base Inkling separadame
 
 ## Arquitetura do marola-gpt
 
-![Fluxo do corpus e da base Muse Glimmer para o treino QLoRA e a publicação manual no Hugging Face](docs/img/marola-gpt-architecture.svg)
+![Inferência com Mistral 5 Nano e fluxo de treino e publicação de adaptadores Muse Glimmer](docs/img/marola-gpt-architecture.svg)
 
 ### Escopo atual
 
-A execução local usa o Nano como padrão. O diagrama mostra o fluxo de adaptadores Muse Glimmer e do índice RAG.
-
-![A CLI local roda um adaptador publicado ou treinado localmente e aceita trechos do índice RAG](docs/img/marola-gpt-scope.svg)
+![A CLI usa Nano por padrão, aceita adaptadores por seleção explícita e pode adicionar contexto do índice RAG](docs/img/marola-gpt-scope.svg)
 
 ### Próximos passos
 
-![Roteiro de expansão do corpus, avaliação com Ocean Questions, testes independentes e comparação externa](docs/img/marola-gpt-roadmap.svg)
+![Roteiro para curar o corpus, medir o Nano, testar LoRA e comparar candidatos em avaliações externas](docs/img/marola-gpt-roadmap.svg)
 
 A prioridade é medir se o adaptador melhora as respostas sobre o oceano em relação à base.
 O roteiro propõe ampliar a cobertura em português, revisar precisão factual e segurança em
 perguntas inéditas e reproduzir os resultados com um avaliador independente.
 Veja a [avaliação local com Ocean Questions](docs/3-development_ocean-questions.md)
 e a [proposta de avaliação externa](docs/3-development_external-eval.md).
+
+#### Desempenho
+
+- [ ] Medir p50, p95 e p99 de latência, tempo até o primeiro token e tokens por segundo em piabrota3.
+- [ ] Comparar compilações com otimizações nativas de CPU ligadas e desligadas, usando a mesma versão CUDA.
+- [ ] Medir efeitos da distribuição dos especialistas entre CPU e GPU sobre latência, RAM e VRAM.
+- [ ] Comparar quantizações com Ocean Questions, conjunto separado e orçamento de memória fixo.
+- [ ] Testar concorrência e batching sob carga e definir limites de fila e de latência.
+- [ ] Medir inicialização a frio e requisições com cache quente em ensaios separados.
+
+#### Deploy
+
+- [ ] Empacotar o servidor de inferência em uma imagem reproduzível com versões e artefatos fixados.
+- [ ] Automatizar a instalação em staging e validar driver, GPU, RAM, disco e checksum dos pesos.
+- [ ] Executar o servidor como serviço com usuário dedicado, reinício controlado e encerramento gracioso.
+- [ ] Incluir sondas de saúde e prontidão que só liberem tráfego após o carregamento do modelo.
+- [ ] Testar um rollout gradual com rollback para a versão anterior do runtime e do checkpoint.
+- [ ] Confirmar disponibilidade, custo de operação e licença do modelo para o uso público proposto.
+
+#### Diagnóstico
+
+- [ ] Propagar um identificador de requisição entre o proxy, a API e o servidor de inferência.
+- [ ] Registrar versão do modelo, parâmetros de geração e códigos de erro em logs estruturados sem gravar prompts por padrão.
+- [ ] Publicar métricas de latência, fila, erros, tokens, RAM e VRAM em um painel operacional.
+- [ ] Configurar alertas para erro sustentado, fila saturada, falha de prontidão e pressão de memória.
+- [ ] Fornecer um comando de diagnóstico que liste versões, GPU, driver e estado do servidor.
+- [ ] Documentar procedimentos para falhas de CUDA, falta de memória, respostas vazias e timeouts.
+
+#### Acesso público em marola.dev
+
+- [ ] Testar o proxy HTTPS em staging e manter a porta do llama-server acessível apenas na rede privada.
+- [ ] Validar tamanho e formato dos pedidos e limitar contexto, tokens, concorrência e tempo de execução.
+- [ ] Aplicar limites por usuário ou cliente e verificar que excesso de tráfego é rejeitado sem acumular trabalho.
+- [ ] Restringir rotas administrativas e credenciais do serviço a operadores autorizados.
+- [ ] Definir retenção e exclusão de dados, com testes para impedir a exposição de segredos em logs e erros.
+- [ ] Testar tentativas de abuso, conteúdo impróprio e injeção de instruções em prompts ou fontes recuperadas.
+- [ ] Rodar testes de carga e segurança em staging antes da exposição pública, com critérios de aprovação registrados.
+- [ ] Disponibilizar um controle para desativar o acesso público e validar o retorno ao serviço em um exercício de incidente.
 
 ## Building marola-GPT
 
