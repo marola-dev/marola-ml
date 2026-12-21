@@ -22,6 +22,7 @@ O **marola-gpt** treina um adaptador de texto no corpus do marola.
 |---|---|---:|---|---|
 | [0.0.1](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.0.1) | nanoGPT treinado do zero | `model.pt`, 3.27 MB | Nenhuma | MIT |
 | [0.2.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.2.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 6.70 MB | Inkling 2 Mini 4-bit, cerca de 14.4 GB | Apache-2.0 |
+| [0.3.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.3.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 29.42 MB (29 423 680 bytes) | Muse Glimmer 1.5 30B, 4-bit | Apache-2.0 |
 
 Os tamanhos são dos arquivos de pesos mostrados no Hugging Face. A release 0.2.0 também
 mantém os arquivos de `0.0.1` no repositório e baixa a base Inkling separadamente para uso.
