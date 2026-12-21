@@ -99,7 +99,9 @@ O comando abaixo inicia com 4.096 tokens de contexto. Os pesos seguem a licença
 
 No Linux x86-64, `nix develop` coloca o `llama-server` com CUDA do
 [llama.cpp b13584](https://github.com/ggml-org/llama.cpp/releases/tag/b13584) no PATH.
-Com a CLI do Hugging Face, baixe a revisão fixada:
+O pacote inclui o runtime CUDA 13.5 e usa o driver NVIDIA instalado no host.
+No Ubuntu de piabrota3, o executável localiza a biblioteca do driver em
+`/usr/lib/x86_64-linux-gnu`. Com a CLI do Hugging Face, baixe a revisão fixada:
 
 ```bash
 nix develop

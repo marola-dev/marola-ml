@@ -42,26 +42,47 @@
           else pkgs.hadolint;
         tools =
           builtins.filter (p: (p.pname or "") != "hadolint") devkit.tools ++ [ hadolint ];
+        # Build native Ada kernels for piabrota3's installed NVIDIA driver.
+        llamaCudaPackages = (import nixpkgs {
+          inherit system;
+          config = {
+            allowUnfreePredicate = pkgs._cuda.lib.allowUnfreeCudaPredicate;
+            cudaCapabilities = [ "8.9" ];
+            cudaForwardCompat = false;
+          };
+        }).cudaPackages_13_5;
+        llamaCuda = (llama-cpp.packages.${system}.cuda.override {
+          cudaPackages = llamaCudaPackages;
+          useWebUi = false;
+        }).overrideAttrs (previous: {
+          cmakeFlags = previous.cmakeFlags ++ [
+            (pkgs.lib.cmakeFeature "LLAMA_BUILD_NUMBER" "13584")
+            (pkgs.lib.cmakeFeature "LLAMA_BUILD_COMMIT" llama-cpp.shortRev)
+          ];
+        });
       in
       {
         packages = pkgs.lib.optionalAttrs (system == "x86_64-linux") {
-          llama-cpp = (llama-cpp.packages.${system}.cuda.override {
-            # Build native Ada kernels for piabrota3's installed NVIDIA driver.
-            cudaPackages = (import nixpkgs {
-              inherit system;
-              config = {
-                allowUnfreePredicate = pkgs._cuda.lib.allowUnfreeCudaPredicate;
-                cudaCapabilities = [ "8.9" ];
-                cudaForwardCompat = false;
-              };
-            }).cudaPackages_13_5;
-            useWebUi = false;
-          }).overrideAttrs (previous: {
-            cmakeFlags = previous.cmakeFlags ++ [
-              (pkgs.lib.cmakeFeature "LLAMA_BUILD_NUMBER" "13584")
-              (pkgs.lib.cmakeFeature "LLAMA_BUILD_COMMIT" llama-cpp.shortRev)
-            ];
-          });
+          llama-cpp = pkgs.symlinkJoin {
+            name = "llama-cpp-cuda-b13584";
+            paths = [ llamaCuda ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              for executable in llama-cli llama-server; do
+                rm "$out/bin/$executable"
+                # NixOS exposes the driver via /run/opengl-driver; piabrota3 uses Ubuntu's path.
+                makeWrapper "${llamaCuda}/bin/$executable" "$out/bin/$executable" \
+                  --prefix LD_LIBRARY_PATH : "${pkgs.lib.makeLibraryPath [
+                    llamaCudaPackages.cuda_cudart
+                    llamaCudaPackages.libcublas
+                  ]}" \
+                  --run 'if [ ! -r /run/opengl-driver/lib/libcuda.so.1 ] &&
+                    [ -r /usr/lib/x86_64-linux-gnu/libcuda.so.1 ]; then
+                    export LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libcuda.so.1''${LD_PRELOAD:+:$LD_PRELOAD}"
+                  fi'
+              done
+            '';
+          };
         };
 
         # Docker is the host's, as in every marola repo: `just benchmark` runs the pinned app image.
