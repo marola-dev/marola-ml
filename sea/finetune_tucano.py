@@ -91,6 +91,11 @@ def qa_batches(tokenizer, dataset: Path, corpus: Path, block: int):
         splits[row["split"]].append(qa_tokens(tokenizer, question, answer, block))
     if not all(splits.values()):
         raise ValueError("QA training and validation splits must both be nonempty")
+    for split in splits.values():
+        for ids, labels in split:
+            missing = block - len(ids)
+            ids.extend([tokenizer.pad_token_id] * missing)
+            labels.extend([-100] * missing)
     return splits["train"], splits["validation"], hashlib.sha256(raw).hexdigest()
 
 
@@ -157,7 +162,8 @@ def train(
         ids, labels = example
         x = torch.tensor([ids], device=device)
         y = torch.tensor([labels], device=device)
-        return model(input_ids=x, attention_mask=torch.ones_like(x), labels=y, use_cache=False).loss
+        mask = x.ne(tok.pad_token_id) if qa is not None else torch.ones_like(x)
+        return model(input_ids=x, attention_mask=mask, labels=y, use_cache=False).loss
 
     def val_loss() -> float:
         model.eval()

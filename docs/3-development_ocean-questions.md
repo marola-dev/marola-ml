@@ -44,3 +44,31 @@ Run the plain and published adapters on the held-out questions with the same
 `--questions` argument. Review the generated replies for accuracy, completeness and
 safety before promoting an adapter, especially where keyword scores disagree with
 the written answer.
+
+## First run on piabrota3
+
+The three arms used the same Muse Glimmer base revision on the RTX 4090, greedy
+decoding, batches of four, and a 160-token output limit. The candidate was trained
+from the plain base on 18 bilingual examples and selected on six separate validation
+examples. The best validation checkpoint was step 36 with loss 1.3368, compared with
+2.6121 before training under the same QA objective. PyTorch reserved 19.92 GiB at peak.
+
+| Adapter | Ocean Questions (22) | In corpus (10) | General (12) | No final answer | Hit token limit | Held-out (8) |
+|---|---:|---:|---:|---:|---:|---:|
+| Plain Muse Glimmer | 77.3% | 53.3% | 97.2% | 2 | 15 | 95.8% |
+| marola-gpt v0.3.0 | 78.8% | 53.3% | 100.0% | 3 | 15 | 75.0% |
+| QA candidate | 80.3% | 65.0% | 93.1% | 0 | 0 | 95.8% |
+
+The QA candidate returned an answer to every Ocean Question and used 653 generated tokens,
+compared with 3,351 for v0.3.0, including reasoning tokens. Its gains on corpus questions
+came with lower general coverage. It also gave an incorrect interpretation of the
+`PRÓPRIA` bathing-water label and omitted upwelling from the coastal cooling answer,
+despite earning partial credit on the latter. These results support keeping the candidate
+experimental and checking answer quality before promoting a release.
+
+Reproduction pins:
+
+- Published adapter commit `8dc30a75cd1d8f23b358cf6d8346ae0bacd260d8`.
+- Pinned Ocean Questions SHA-256 `b278052aae7becc6c665843bf0ab9f8cc2ae45c6ec80002a21f3cd4ed02c4de2`.
+- Held-out questions SHA-256 `0aa57f68776336784c4c6ce2c20d9c9bc4628d13023090bfc26977fb6a1bd73d`.
+- Candidate adapter SHA-256 `4dd87ec22e79a6af873640d856c1ede97e589069819ee5c13fe91255bcbee7fb`.

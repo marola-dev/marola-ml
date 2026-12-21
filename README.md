@@ -16,6 +16,17 @@
 O **marola-gpt** treina um adaptador de texto no corpus do marola.
 </div>
 
+## Releases
+
+| Versão | Formato | Pesos adicionados nesta release | Base necessária | Licença |
+|---|---|---:|---|---|
+| [0.0.1](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.0.1) | nanoGPT treinado do zero | `model.pt`, 3.27 MB | Nenhuma | MIT |
+| [0.2.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.2.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 6.70 MB | Inkling 2 Mini 4-bit, cerca de 14.4 GB | Apache-2.0 |
+| [0.3.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.3.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 29.42 MB (29 423 680 bytes) | Muse Glimmer 1.5 30B, 4-bit | Apache-2.0 |
+
+Os tamanhos são dos arquivos de pesos mostrados no Hugging Face. A release 0.2.0 também
+mantém os arquivos de `0.0.1` no repositório e baixa a base Inkling separadamente para uso.
+
 ## Arquitetura do marola-gpt
 
 ![Fluxo do corpus e da base Muse Glimmer para o treino QLoRA e a publicação manual no Hugging Face](docs/img/marola-gpt-architecture.svg)
@@ -33,17 +44,6 @@ O roteiro propõe ampliar a cobertura em português, revisar precisão factual e
 perguntas inéditas e reproduzir os resultados com um avaliador independente.
 Veja a [avaliação local com Ocean Questions](docs/3-development_ocean-questions.md)
 e a [proposta de avaliação externa](docs/3-development_external-eval.md).
-
-## Releases
-
-| Versão | Formato | Pesos adicionados nesta release | Base necessária | Licença |
-|---|---|---:|---|---|
-| [0.0.1](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.0.1) | nanoGPT treinado do zero | `model.pt`, 3.27 MB | Nenhuma | MIT |
-| [0.2.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.2.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 6.70 MB | Inkling 2 Mini 4-bit, cerca de 14.4 GB | Apache-2.0 |
-| [0.3.0](https://huggingface.co/h0ffmann/marola-gpt/tree/v0.3.0) | adaptador LoRA QLoRA | `adapter_model.safetensors`, 29.42 MB (29 423 680 bytes) | Muse Glimmer 1.5 30B, 4-bit | Apache-2.0 |
-
-Os tamanhos são dos arquivos de pesos mostrados no Hugging Face. A release 0.2.0 também
-mantém os arquivos de `0.0.1` no repositório e baixa a base Inkling separadamente para uso.
 
 ## Building marola-GPT
 
