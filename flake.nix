@@ -4,6 +4,8 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
+    # Upstream CUDA package for marola-gpt-serve on piabrota3.
+    llama-cpp.url = "github:ggml-org/llama.cpp/b13584";
     # Tools, the just module and the lint toolchain. Bump with .github/workflows/*.yml's @tag.
     marola-devkit = {
       url = "github:marola-dev/marola-devkit/v0.20.4";
@@ -16,7 +18,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, flake-utils, marola-devkit, cuda }:
+  outputs = { self, nixpkgs, flake-utils, marola-devkit, cuda, llama-cpp }:
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
@@ -42,13 +44,29 @@
           builtins.filter (p: (p.pname or "") != "hadolint") devkit.tools ++ [ hadolint ];
       in
       {
+        packages = pkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          llama-cpp = llama-cpp.packages.${system}.cuda.override {
+            # Match piabrota3's tested CUDA toolkit and RTX 4090 architecture.
+            cudaPackages = (import nixpkgs {
+              inherit system;
+              config = {
+                allowUnfreePredicate = pkgs._cuda.lib.allowUnfreeCudaPredicate;
+                cudaCapabilities = [ "8.9" ];
+              };
+            }).cudaPackages_13_0;
+            useWebUi = false;
+          };
+        };
+
         # Docker is the host's, as in every marola repo: `just benchmark` runs the pinned app image.
         # pdoc is `just api-docs`'s generator (MIP-0074 §5.2), not part of devkit.tools' python.
         devShells.default = pkgs.mkShell {
           name = "marola-ml";
           packages = [ pkgs.ollama pkgs.python3Packages.pdoc pkgs.python3Packages.pyyaml ]
             ++ tools
-            ++ pkgs.lib.optionals (system == "x86_64-linux") cuda.lib.${system}.tools;
+            ++ pkgs.lib.optionals (system == "x86_64-linux") (
+              [ self.packages.${system}.llama-cpp ] ++ cuda.lib.${system}.tools
+            );
           shellHook = devkit.shellHook + ''
             git config core.hooksPath .devkit/.githooks 2>/dev/null || true
             echo "marola-ml dev shell. Run 'just' to see available commands."

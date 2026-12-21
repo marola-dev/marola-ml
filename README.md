@@ -97,10 +97,13 @@ O servidor usa a RTX 4090 para parte do modelo e mantém os pesos dos especialis
 O comando abaixo inicia com 4.096 tokens de contexto. Os pesos seguem a licença
 [Mistral 5 Ecosystem Open-Weight](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE).
 
-Com [llama.cpp b13584](https://github.com/ggml-org/llama.cpp/releases/tag/b13584) com CUDA
-e a CLI do Hugging Face, baixe a revisão fixada:
+No Linux x86-64, `nix develop` coloca o `llama-server` com CUDA do
+[llama.cpp b13584](https://github.com/ggml-org/llama.cpp/releases/tag/b13584) no PATH.
+Com a CLI do Hugging Face, baixe a revisão fixada:
 
 ```bash
+nix develop
+llama-server --version
 model=$(hf download ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF \
   NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf --revision f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b)
 just marola-gpt-serve "$model"
