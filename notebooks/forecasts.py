@@ -108,12 +108,45 @@ class Catalog:
         return sorted(rows, key=lambda row: row["init"] or "")
 
     def verify(
-        self, run_id, pairs, *, station, lead_h, variable, unit, dataset, scorer, circular=False
+        self,
+        run_id,
+        pairs,
+        *,
+        station,
+        lead_h,
+        variable,
+        unit,
+        dataset,
+        scorer,
+        circular=False,
+        evidence=None,
     ):
         """One immutable score per source and cohort. Version dataset/scorer on changes."""
         metrics = errors(pairs, circular)
         source = self.api("runs/get", run_id=run_id)["run"]
         tags = fields(source, "tags")
+        if "forecast.product" not in tags:
+            if tags.get("forecast.source") == "NOAA GFS 0.25°":
+                tags.update(
+                    {
+                        "forecast.product": "marola-wind",
+                        "forecast.grid": "0.25deg",
+                        "forecast.domain": "regional",
+                        "forecast.span": "32h",
+                    }
+                )
+            elif tags.get("wave_cycle", "").endswith("/ww3-gpu/global-1deg"):
+                tags.update(
+                    {
+                        "forecast.product": "marola-wave",
+                        "forecast.grid": "1deg",
+                        "forecast.domain": "global",
+                        "forecast.span": "30d",
+                        "forecast.run_init": tags["wave_cycle"].split("/")[0],
+                    }
+                )
+            tags["forecast.kind"] = "operational-forecast"
+            tags["forecast.cycle"] = "cycle" + str(int(tags["forecast.run_init"][11:13]) // 6 + 1)
         product = tags["forecast.product"]
         if source["info"]["status"] != "FINISHED" or source["info"][
             "experiment_id"
@@ -149,6 +182,7 @@ class Catalog:
             )
         }
         metadata.update({"forecast." + key: value for key, value in identity.items()})
+        metadata.update({"match." + key: value for key, value in (evidence or {}).items()})
         experiment = self.experiment(product + "-verification", create=True)
         now = time_ns() // 1000000
         run = self.api(
