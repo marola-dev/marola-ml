@@ -17,4 +17,4 @@ openinference-instrumentation-dspy
 # PyPI on 2026-11-29: mlflow 3.18.0, dspy 3.5.0, langfuse 5.2.0.
 # `mlflow.dspy.autolog()` was confirmed to exist against the older dspy==3.3.1
 # but was not adopted — see _log_compile_run_to_mlflow()'s docstring for why.
-mlflow>=3.18.1,<4
+mlflow>=3.18.2,<4
